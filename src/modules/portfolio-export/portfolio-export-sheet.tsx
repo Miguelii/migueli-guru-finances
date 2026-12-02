@@ -1,8 +1,12 @@
 'use client'
 
-import { DownloadIcon } from 'lucide-react'
+import { CopyIcon, DownloadIcon } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { createAiAnalysisPrompt } from '@/modules/portfolio-export/ai-prompt.helpers'
+import type { BankBalanceSummary } from '@/types/BankConnection'
 import type { HoldingSummary } from '@/types/Holding'
+import type { UserSettings } from '@/types/UserSettings'
 import { PORTFOLIO_EXPORT_FILENAME } from '@/modules/portfolio-export/portfolio-export.constants'
 import {
     createPortfolioOverview,
@@ -20,11 +24,28 @@ type Props = {
     open: boolean
     onOpenChange: (open: boolean) => void
     holdings: HoldingSummary[]
+    bankBalance: BankBalanceSummary
+    emergencyFundGoalEur: UserSettings['emergencyFundGoalEur']
 }
 
-export function PortfolioExportSheet({ open, onOpenChange, holdings }: Props) {
+export function PortfolioExportSheet({
+    open,
+    onOpenChange,
+    holdings,
+    bankBalance,
+    emergencyFundGoalEur,
+}: Props) {
     const overview = createPortfolioOverview(holdings)
     const overviewLines = parsePortfolioOverview(overview)
+
+    function copyAiPrompt() {
+        const prompt = createAiAnalysisPrompt({ holdings, bankBalance, emergencyFundGoalEur })
+
+        navigator.clipboard
+            .writeText(prompt)
+            .then(() => toast.success('AI prompt copied'))
+            .catch(() => toast.error('Could not copy the prompt'))
+    }
 
     function downloadOverview() {
         const blob = new Blob([overview], {
@@ -113,7 +134,16 @@ export function PortfolioExportSheet({ open, onOpenChange, holdings }: Props) {
                     </section>
                 </div>
 
-                <DrawerFooter className="shrink-0 border-t pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <DrawerFooter className="shrink-0 border-t pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        className="h-11 cursor-pointer! md:h-9"
+                        onClick={copyAiPrompt}
+                    >
+                        <CopyIcon />
+                        Copy AI prompt
+                    </Button>
                     <Button
                         type="button"
                         className="h-11 cursor-pointer! md:h-9"
