@@ -65,7 +65,7 @@ export function parsePortfolioOverview(overview: string): PortfolioOverviewLine[
     })
 }
 
-function formatExportPercentage(value: number): string {
+export function formatExportPercentage(value: number): string {
     return `${value.toLocaleString('pt-PT', {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1,
