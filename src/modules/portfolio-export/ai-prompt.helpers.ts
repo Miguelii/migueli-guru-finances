@@ -19,12 +19,8 @@ export type AiPromptInput = {
     now?: Date
 }
 
-const dateFormatter = new Intl.DateTimeFormat('pt-PT', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone: 'Europe/Lisbon',
-})
+// sv-SE formats as YYYY-MM-DD, which is unambiguous for any reader
+const dateFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Lisbon' })
 
 function eur(value: number): string {
     return formatCurrency(value, Currency.EUR)
@@ -37,18 +33,18 @@ function share(value: number, total: number): string {
 function formatHoldingLine(holding: HoldingSummary, totalValue: number): string {
     return [
         `- ${holding.symbol}`,
-        `Quantidade ${formatQuantity(holding.total_quantity, 10)}`,
-        `Custo médio ${formatCurrency(holding.avg_cost_per_share, holding.currency, 5)}`,
-        `Investido ${eur(holding.total_invested_eur)}`,
-        `Valor atual ${eur(holding.current_value_eur)}`,
-        `G/P não realizado ${eur(holding.unrealized_gl_eur)} (${formatExportPercentage(holding.unrealized_gl_eur_pct)})`,
-        `G/P realizado ${eur(holding.realized_gl_eur)}`,
-        `Peso ${share(holding.current_value_eur, totalValue)}`,
+        `Quantity ${formatQuantity(holding.total_quantity, 10)}`,
+        `Avg cost ${formatCurrency(holding.avg_cost_per_share, holding.currency, 5)}`,
+        `Invested ${eur(holding.total_invested_eur)}`,
+        `Current value ${eur(holding.current_value_eur)}`,
+        `Unrealised G/L ${eur(holding.unrealized_gl_eur)} (${formatExportPercentage(holding.unrealized_gl_eur_pct)})`,
+        `Realised G/L ${eur(holding.realized_gl_eur)}`,
+        `Weight ${share(holding.current_value_eur, totalValue)}`,
     ].join(' | ')
 }
 
 function buildPositionsSection(holdings: HoldingSummary[], totalValue: number): string {
-    if (holdings.length === 0) return '## Posições\nSem posições.'
+    if (holdings.length === 0) return '## Positions\nNo positions.'
 
     const groups: { label: string; items: HoldingSummary[] }[] = [
         ...AI_PROMPT_TYPE_ORDER.map((type) => ({
@@ -69,39 +65,39 @@ function buildPositionsSection(holdings: HoldingSummary[], totalValue: number): 
         const groupValue = group.items.reduce((sum, h) => sum + h.current_value_eur, 0)
         return [
             [
-                `### ${group.label} (${share(groupValue, totalValue)} do portfólio)`,
+                `### ${group.label} (${share(groupValue, totalValue)} of portfolio)`,
                 ...group.items.map((holding) => formatHoldingLine(holding, totalValue)),
             ].join('\n'),
         ]
     })
 
-    return ['## Posições', ...sections].join('\n\n')
+    return ['## Positions', ...sections].join('\n\n')
 }
 
 function buildEmergencyFundSection(
     bankBalance: BankBalanceSummary,
     goal: UserSettings['emergencyFundGoalEur']
 ): string {
-    const lines = ['## Fundo de emergência']
+    const lines = ['## Emergency fund']
     const balance = bankBalance.isConfigured && !bankBalance.loadFailed ? bankBalance.balance : null
 
-    if (!bankBalance.isConfigured) lines.push('Conta bancária não configurada.')
-    else if (bankBalance.loadFailed) lines.push('Saldo indisponível (erro ao carregar).')
-    else if (balance === null) lines.push('Saldo desconhecido.')
-    else lines.push(`Saldo: ${formatCurrency(balance, toDisplayCurrency(bankBalance.currency))}`)
+    if (!bankBalance.isConfigured) lines.push('Bank account not configured.')
+    else if (bankBalance.loadFailed) lines.push('Balance unavailable (failed to load).')
+    else if (balance === null) lines.push('Balance unknown.')
+    else lines.push(`Balance: ${formatCurrency(balance, toDisplayCurrency(bankBalance.currency))}`)
 
     if (goal === null) {
-        lines.push('Sem meta definida.')
+        lines.push('No goal set.')
     } else {
-        lines.push(`Meta: ${eur(goal)}`)
-        if (balance !== null) lines.push(`Progresso: ${share(balance, goal)}`)
+        lines.push(`Goal: ${eur(goal)}`)
+        if (balance !== null) lines.push(`Progress: ${share(balance, goal)}`)
     }
 
     return lines.join('\n')
 }
 
 /**
- * Builds a self-contained Portuguese prompt asking any AI for a full analysis of the
+ * Builds a self-contained English prompt (answer requested in pt-PT) asking any AI for a full analysis of the
  * portfolio: instructions, aggressive investor profile, every position, totals and the
  * emergency fund. Always uses real values (ignores `hide_prices`).
  */
@@ -118,13 +114,18 @@ export function createAiAnalysisPrompt({
     return [
         AI_PROMPT_INSTRUCTIONS,
         AI_PROMPT_PROFILE,
-        ['## Contexto', `Data: ${dateFormatter.format(now)}`, 'Moeda base: EUR'].join('\n'),
+        [
+            '## Context',
+            `Date: ${dateFormatter.format(now)}`,
+            'Base currency: EUR (all € values converted at current rates)',
+            'Number format: pt-PT (decimal comma, e.g. 1234,56 € and 12,5%)',
+        ].join('\n'),
         buildPositionsSection(holdings, totalValue),
         [
-            '## Totais',
-            `Investido: ${eur(totalInvested)}`,
-            `Valor atual: ${eur(totalValue)}`,
-            `G/P total: ${eur(totalGl)}`,
+            '## Totals',
+            `Invested: ${eur(totalInvested)}`,
+            `Current value: ${eur(totalValue)}`,
+            `Total G/L: ${eur(totalGl)}`,
         ].join('\n'),
         buildEmergencyFundSection(bankBalance, emergencyFundGoalEur),
     ].join('\n\n')

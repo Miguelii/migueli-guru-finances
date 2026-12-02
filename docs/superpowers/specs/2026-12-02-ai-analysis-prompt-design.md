@@ -55,7 +55,7 @@ user is an **aggressive investor**, so the advice is framed for that risk profil
 
 ## Calls made by Claude (correct if wrong)
 
-- The prompt is written in **Portuguese** and asks for the answer in Portuguese.
+- The prompt is written in **English** and asks for the answer in European Portuguese (pt-PT). Numbers keep the app's pt-PT format; the prompt says so. Dates are ISO (YYYY-MM-DD).
 - Cambio (FX) positions are included, labelled as currency holdings.
 - Weights use current value (the existing TXT uses invested). The prompt includes both
   invested and current value, so the AI has both.
