@@ -8,7 +8,7 @@
 
 **Tech Stack:** Next.js App Router, tRPC server caller, React client components, Vitest (via `vp test`), sonner.
 
-**Spec:** `docs/superpowers/specs/2026-12-02-ai-analysis-prompt-design.md`
+**Spec:** `superpowers/specs/2026-12-02-ai-analysis-prompt-design.md`
 
 ## Global Constraints
 
@@ -80,7 +80,7 @@ Prompt structure (order fixed; headings exact, they are asserted):
 - [ ] **Step 5: Commit**
     ```bash
     pnpm fmt
-    git add src/modules/portfolio-export docs/superpowers
+    git add src/modules/portfolio-export superpowers
     git commit -m "feat: build AI analysis prompt from holdings and emergency fund"
     ```
 
