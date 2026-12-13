@@ -260,7 +260,7 @@ export function TransactionDrawer({
                             control={form.control}
                             render={({ field }) => (
                                 <Field>
-                                    <FieldLabel htmlFor={field.name}>Buy Price</FieldLabel>
+                                    <FieldLabel htmlFor={field.name}>Price</FieldLabel>
                                     <Input
                                         {...field}
                                         id={field.name}
@@ -278,7 +278,7 @@ export function TransactionDrawer({
                             control={form.control}
                             render={({ field }) => (
                                 <Field>
-                                    <FieldLabel htmlFor={field.name}>Invested Value</FieldLabel>
+                                    <FieldLabel htmlFor={field.name}>Value</FieldLabel>
                                     <Input
                                         {...field}
                                         id={field.name}

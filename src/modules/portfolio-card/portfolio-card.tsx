@@ -14,6 +14,7 @@ type Props = PropsWithChildren<{
     openHeightClassName?: string
     actions?: React.ReactNode
     contentClassName?: string
+    isOpen?: boolean
 }>
 
 export function PortfolioCard({
@@ -24,11 +25,12 @@ export function PortfolioCard({
     actions,
     contentClassName,
     children,
+    isOpen: isOpenProps,
 }: Props) {
     const context = use(PortfolioCardContext)
     if (context == null) throw new Error('PortfolioCardDisclosure requires its provider')
 
-    const isOpen = context.state[cardId]
+    const isOpen = isOpenProps ?? context.state[cardId]
     const contentId = `portfolio-card-content-${cardId}`
 
     return (

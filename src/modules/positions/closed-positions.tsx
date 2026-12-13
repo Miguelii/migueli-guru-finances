@@ -23,6 +23,7 @@ export function ClosedPositions({ positions, hidePrices, onSelect }: Props) {
             title={`Closed positions (${positions.length})`}
             openHeightClassName="h-auto"
             contentClassName="w-full"
+            isOpen={true}
         >
             <ul className="flex flex-col divide-y">
                 {positions.map((h) => (
