@@ -1,21 +1,23 @@
+'use client'
+
+import { useState } from 'react'
 import { TrendingUp } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { DeltaBadge } from '@/components/ui/delta-badge'
-import { getDeltaTone } from '@/components/ui/delta-badge.helpers'
 import { computePortfolioTotals } from '@/lib/portfolio/calculations'
-import { formatCurrency, formatMonthTick, formatPercentage } from '@/lib/portfolio/formaters'
+import { formatCurrency, formatMonthTick } from '@/lib/portfolio/formaters'
 import { cn } from '@/lib/utils'
 import type { HoldingSummary } from '@/types/Holding'
 import { Currency } from '@/types/core/Currency'
-import type { Transaction } from '@/types/Transaction'
-import {
-    PROJECTION_ANNUAL_RATE,
-    PROJECTION_MONTHS,
-} from '@/modules/planning/planning-card.constants'
+import type { BankBalanceSummary } from '@/types/BankConnection'
+import { PROJECTION_MONTHS } from '@/modules/planning/planning-card.constants'
 import {
     buildScenarios,
     formatMonthlyContribution,
+    getPlanningBase,
+    togglePortfolioBase,
+    type PortfolioBase,
     type Scenario,
     type ScenarioMilestone,
 } from '@/modules/planning/planning-card.helpers'
@@ -23,7 +25,7 @@ import { ProjectionChart } from '@/modules/planning/projection-chart'
 
 type Props = {
     holdings: HoldingSummary[]
-    transactions: Transaction[]
+    bankBalance: BankBalanceSummary
     hidePrices: boolean
 }
 
@@ -57,15 +59,11 @@ type TodayStatProps = {
 const currency = Currency.EUR
 
 const ValueRow = ({ label, value, hidePrices, isSigned = false }: ValueRowProps) => {
-    const tone = getDeltaTone(value)
-
     return (
         <div className="flex items-center justify-between gap-3">
             <dt className="text-muted-foreground">{label}</dt>
             <dd
                 className={cn('font-medium tabular-nums', {
-                    'text-success': isSigned && tone === 'positive',
-                    'text-destructive': isSigned && tone === 'negative',
                     'blur-sm select-none': hidePrices,
                 })}
             >
@@ -83,8 +81,6 @@ const TodayStat = ({
     isSigned = false,
     isLarge = false,
 }: TodayStatProps) => {
-    const tone = getDeltaTone(value)
-
     return (
         <div className="flex min-w-0 flex-col gap-1">
             <dt className="text-xs text-muted-foreground">{label}</dt>
@@ -92,8 +88,6 @@ const TodayStat = ({
                 className={cn('truncate font-semibold tabular-nums', {
                     'text-sm': !isLarge,
                     'text-lg tracking-tight': isLarge,
-                    'text-success': isSigned && tone === 'positive',
-                    'text-destructive': isSigned && tone === 'negative',
                     'blur-md select-none': hidePrices,
                 })}
             >
@@ -117,7 +111,6 @@ const HorizonBlock = ({ milestone, isBase, hidePrices }: HorizonBlockProps) => (
             >
                 {formatCurrency(milestone.valueEur, currency, 0)}
             </p>
-            <DeltaBadge value={milestone.changePct} />
         </div>
         <dl className="flex flex-col gap-1 text-xs">
             <ValueRow
@@ -126,7 +119,6 @@ const HorizonBlock = ({ milestone, isBase, hidePrices }: HorizonBlockProps) => (
                 hidePrices={hidePrices}
                 isSigned
             />
-            <ValueRow label="Growth" value={milestone.growthEur} hidePrices={hidePrices} isSigned />
             {!isBase && (
                 <ValueRow
                     label="vs base"
@@ -169,20 +161,23 @@ const ScenarioRow = ({ scenario, baseContributionEur, hidePrices }: ScenarioRowP
     )
 }
 
-export function PlanningCard({ holdings, transactions, hidePrices }: Props) {
-    if (transactions.length === 0) {
-        return (
-            <Card className="grid h-64 place-items-center px-4 text-center text-sm text-muted-foreground">
-                Add transactions to see a projection
-            </Card>
-        )
-    }
-
+export function PlanningCard({ holdings, bankBalance, hidePrices }: Props) {
     const totals = computePortfolioTotals(holdings)
+    const emergencyFundAvailable =
+        bankBalance.isConfigured && !bankBalance.loadFailed && bankBalance.balance !== null
+    const emergencyFundEur = emergencyFundAvailable ? (bankBalance.balance ?? 0) : 0
+    const [includeEmergencyFund, setIncludeEmergencyFund] = useState(emergencyFundAvailable)
+    const [portfolioBase, setPortfolioBase] = useState<PortfolioBase>(null)
+    const baseValueEur = getPlanningBase({
+        emergencyFundEur,
+        investedEur: totals.totalInvested,
+        portfolioValueEur: totals.currentValue,
+        includeEmergencyFund,
+        includeInvested: portfolioBase === 'invested',
+        includePortfolioValue: portfolioBase === 'portfolioValue',
+    })
     const scenarios = buildScenarios({
-        startValueEur: totals.currentValue,
-        startInvestedEur: totals.totalInvested,
-        annualRate: PROJECTION_ANNUAL_RATE,
+        startValueEur: baseValueEur,
         months: PROJECTION_MONTHS,
     })
     const baseContributionEur = scenarios.at(0)?.monthlyContributionEur ?? 0
@@ -206,31 +201,59 @@ export function PlanningCard({ holdings, transactions, hidePrices }: Props) {
                     <TrendingUp aria-hidden="true" className="size-4 text-muted-foreground" />
                 </div>
                 <p className="max-w-prose text-sm text-muted-foreground">
-                    What the portfolio could be worth in 1 and 2 years investing {amounts} every
-                    month at an assumed fixed return.
+                    House savings from the selected starting value, adding {amounts} every month.
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline" className="tabular-nums">
-                        +{formatPercentage(PROJECTION_ANNUAL_RATE * 100)} / year assumed
-                    </Badge>
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant={includeEmergencyFund ? 'default' : 'outline'}
+                        aria-pressed={includeEmergencyFund}
+                        disabled={!emergencyFundAvailable}
+                        onClick={() => setIncludeEmergencyFund((current) => !current)}
+                    >
+                        Emergency Fund
+                        <span className={cn('tabular-nums', { 'blur-sm': hidePrices })}>
+                            {formatCurrency(emergencyFundEur, currency, 0)}
+                        </span>
+                    </Button>
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant={portfolioBase === 'invested' ? 'default' : 'outline'}
+                        aria-pressed={portfolioBase === 'invested'}
+                        onClick={() =>
+                            setPortfolioBase((current) => togglePortfolioBase(current, 'invested'))
+                        }
+                    >
+                        Invested
+                        <span className={cn('tabular-nums', { 'blur-sm': hidePrices })}>
+                            {formatCurrency(totals.totalInvested, currency, 0)}
+                        </span>
+                    </Button>
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant={portfolioBase === 'portfolioValue' ? 'default' : 'outline'}
+                        aria-pressed={portfolioBase === 'portfolioValue'}
+                        onClick={() =>
+                            setPortfolioBase((current) =>
+                                togglePortfolioBase(current, 'portfolioValue')
+                            )
+                        }
+                    >
+                        Portfolio value
+                        <span className={cn('tabular-nums', { 'blur-sm': hidePrices })}>
+                            {formatCurrency(totals.currentValue, currency, 0)}
+                        </span>
+                    </Button>
                 </div>
-                <dl className="grid grid-cols-3 gap-4 border-t pt-4">
+                <dl className="grid grid-cols-1 gap-4 border-t pt-4">
                     <TodayStat
-                        label="Today"
-                        value={totals.currentValue}
+                        label="Starting value"
+                        value={baseValueEur}
                         hidePrices={hidePrices}
                         isLarge
-                    />
-                    <TodayStat
-                        label="Invested"
-                        value={totals.totalInvested}
-                        hidePrices={hidePrices}
-                    />
-                    <TodayStat
-                        label="Unrealized"
-                        value={totals.unrealizedGl}
-                        hidePrices={hidePrices}
-                        isSigned
                     />
                 </dl>
             </section>

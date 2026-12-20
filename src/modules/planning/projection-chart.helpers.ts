@@ -47,7 +47,7 @@ export function getProjectionChartSummary(scenarios: Scenario[], hidePrices: boo
     if (!lastMonth) return 'No projection available'
 
     const until = formatMonthLong(lastMonth)
-    if (hidePrices) return `Projected portfolio value per monthly amount until ${until}`
+    if (hidePrices) return `Projected house savings per monthly amount until ${until}`
 
     const values = scenarios
         .map(
@@ -56,5 +56,5 @@ export function getProjectionChartSummary(scenarios: Scenario[], hidePrices: boo
         )
         .join(', ')
 
-    return `Projected portfolio value in ${until}. ${values}`
+    return `Projected house savings in ${until}. ${values}`
 }

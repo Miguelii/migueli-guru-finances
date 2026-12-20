@@ -13,12 +13,21 @@ export type ProjectionPoint = {
 
 type ProjectionInput = {
     startValueEur: number
-    startInvestedEur: number
     monthlyContributionEur: number
-    annualRate: number
     months: number
     now?: Date
 }
+
+export type PlanningBaseSources = {
+    emergencyFundEur: number
+    investedEur: number
+    portfolioValueEur: number
+    includeEmergencyFund: boolean
+    includeInvested: boolean
+    includePortfolioValue: boolean
+}
+
+export type PortfolioBase = 'invested' | 'portfolioValue' | null
 
 export type Milestone = {
     offset: number
@@ -58,43 +67,46 @@ export function formatMonthlyContribution(amountEur: number): string {
     return `${formatCurrency(amountEur, Currency.EUR, 0)} / month`
 }
 
+export function getPlanningBase(sources: PlanningBaseSources): number {
+    return (
+        (sources.includeEmergencyFund ? sources.emergencyFundEur : 0) +
+        (sources.includeInvested ? sources.investedEur : 0) +
+        (sources.includePortfolioValue ? sources.portfolioValueEur : 0)
+    )
+}
+
+export function togglePortfolioBase(
+    current: PortfolioBase,
+    selected: Exclude<PortfolioBase, null>
+): PortfolioBase {
+    return current === selected ? null : selected
+}
+
 function toMonthKey(date: Date): string {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
 /**
- * Projects the portfolio month by month: point 0 is today, then each month the
- * contribution is added at the start and the whole value grows at the monthly
- * equivalent of `annualRate` (compounded, before taxes).
+ * Projects savings month by month: point 0 is today, then each month adds the
+ * selected monthly contribution to the starting value.
  *
  * @param input.startValueEur - Today's market value.
- * @param input.startInvestedEur - Today's invested capital (cost basis).
  * @param input.monthlyContributionEur - Amount added every month.
- * @param input.annualRate - Yearly rate (`0.08` = 8%).
  * @param input.months - Number of months after today.
  * @param input.now - Reference date for the month keys (defaults to the current date).
  */
 export function buildProjection({
     startValueEur,
-    startInvestedEur,
     monthlyContributionEur,
-    annualRate,
     months,
     now = new Date(),
 }: ProjectionInput): ProjectionPoint[] {
-    const monthlyRate = (1 + annualRate) ** (1 / MONTHS_PER_YEAR) - 1
     const points: ProjectionPoint[] = []
-    let valueEur = startValueEur
-    let investedEur = startInvestedEur
 
     for (let offset = 0; offset <= months; offset++) {
-        if (offset > 0) {
-            valueEur = (valueEur + monthlyContributionEur) * (1 + monthlyRate)
-            investedEur += monthlyContributionEur
-        }
-
+        const valueEur = startValueEur + monthlyContributionEur * offset
         const month = toMonthKey(new Date(now.getFullYear(), now.getMonth() + offset, 1))
-        points.push({ month, valueEur, investedEur })
+        points.push({ month, valueEur, investedEur: valueEur })
     }
 
     return points

@@ -16,6 +16,7 @@ Human-facing UI copy and documentation may be in any language, but **everything 
 
 - Do not start a dev server unless explicitly asked
 - Use always pnpm
+- Store all specs in `superpowers/specs/` and implementation plans in `superpowers/plans/`. Never create them under `docs/`.
 - NEVER use em-dashes ("—") in any writing: UI copy, code comments, docs, commit messages. Rephrase with commas, colons, parentheses, or separate sentences instead
 - For shadcn components ALWAYS use `base-ui`, NEVER `radix-ui`
 - JSDoc (with `@param` tags) only on helpers whose behavior isn't obvious from the name (e.g. `toInputDate`, `toDbDate`, `uploadAssetImage`). Self-descriptive functions (services like `createAsset`, controllers, repository CRUD) get no JSDoc; comment elsewhere only when there is context the code genuinely cannot express

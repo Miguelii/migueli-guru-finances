@@ -28,6 +28,12 @@ export const SCENARIOS = [
         swatchClassName: 'bg-chart-5',
         strokeDasharray: undefined,
     },
+    {
+        monthlyContributionEur: 2000,
+        color: 'var(--color-chart-3)',
+        swatchClassName: 'bg-chart-3',
+        strokeDasharray: '16 4',
+    },
 ] as const
 
 export const MILESTONES = [
@@ -35,6 +41,3 @@ export const MILESTONES = [
     { offset: 12, label: 'In 1 year', shortLabel: '+1y' },
     { offset: 24, label: 'In 2 years', shortLabel: '+2y' },
 ] as const
-
-// Fixed yearly return assumed by the projection (`0.08` = 8%), not the portfolio's own history
-export const PROJECTION_ANNUAL_RATE = 0.08
