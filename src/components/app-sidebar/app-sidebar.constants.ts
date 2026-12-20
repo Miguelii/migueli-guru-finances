@@ -10,7 +10,6 @@ import {
     LifeBuoyIcon,
     NewspaperIcon,
     ReceiptTextIcon,
-    ScaleIcon,
     ScrollTextIcon,
     SettingsIcon,
     TrendingUpIcon,
@@ -19,7 +18,6 @@ import {
 import {
     CACHE_ROUTE_PATH,
     EMERGENCY_FUND_ROUTE_PATH,
-    ETF_PLANNING_ROUTE_PATH,
     EXPENSES_ROUTE_PATH,
     NEWS_ROUTE_PATH,
     PAYSLIPS_ROUTE_PATH,
@@ -93,11 +91,6 @@ export const NAV_GROUPS: NavGroup[] = [
                 title: 'Planning',
                 url: PLANNING_ROUTE_PATH,
                 Icon: TrendingUpIcon,
-            },
-            {
-                title: 'ETF Planning',
-                url: ETF_PLANNING_ROUTE_PATH,
-                Icon: ScaleIcon,
             },
             {
                 title: 'Payslips',

@@ -13,17 +13,6 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Parses a user-typed amount, accepting a comma as the decimal separator.
- * Returns `0` for empty, invalid or negative input.
- * @param value - Raw input value.
- */
-export function parseAmountInput(value: string): number {
-    const parsed = Number(value.replace(',', '.'))
-
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
-}
-
-/**
  * Parses a typed amount in either notation (`2532.28`, `2532,28`, `2.532,28`, `2 532,28 €`).
  * When both separators appear the dot is read as the thousands separator (pt-PT).
  * Returns `null` for empty, invalid or negative input.

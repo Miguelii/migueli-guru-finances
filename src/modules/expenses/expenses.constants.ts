@@ -14,6 +14,11 @@ export const EXPENSE_CATEGORY_META: Record<ExpenseCategory, CategoryMeta> = {
         color: 'var(--color-expense-housing)',
         swatchClassName: 'bg-expense-housing',
     },
+    [ExpenseCategory.Gym]: {
+        label: 'Gym',
+        color: 'var(--color-expense-gym)',
+        swatchClassName: 'bg-expense-gym',
+    },
     [ExpenseCategory.Food]: {
         label: 'Food',
         color: 'var(--color-expense-food)',

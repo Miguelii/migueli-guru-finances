@@ -1,5 +1,6 @@
 export enum ExpenseCategory {
     Housing = 'HOUSING',
+    Gym = 'GYM',
     Food = 'FOOD',
     Transport = 'TRANSPORT',
     Car = 'CAR',

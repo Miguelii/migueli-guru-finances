@@ -113,6 +113,7 @@
     --expense-health: oklch(0.72 0.16 355);
     --expense-leisure: oklch(0.75 0.14 125);
     --expense-other: oklch(0.7 0.02 260);
+    --expense-gym: oklch(0.72 0.12 200);
     --expense-car: oklch(0.68 0.1 55);
     --expense-saving: oklch(0.72 0.13 160);
     --expense-vacation: oklch(0.76 0.11 185);
@@ -163,6 +164,7 @@
     --color-expense-housing: var(--expense-housing);
     --color-expense-food: var(--expense-food);
     --color-expense-transport: var(--expense-transport);
+    --color-expense-gym: var(--expense-gym);
     --color-expense-bills: var(--expense-bills);
     --color-expense-health: var(--expense-health);
     --color-expense-leisure: var(--expense-leisure);

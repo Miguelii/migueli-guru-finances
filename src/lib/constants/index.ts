@@ -18,8 +18,6 @@ export const POSITIONS_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/positions` as const
 
 export const PLANNING_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/planning` as const
 
-export const ETF_PLANNING_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/etf-planning` as const
-
 export const PAYSLIPS_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/payslips` as const
 
 export const EXPENSES_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/expenses` as const
