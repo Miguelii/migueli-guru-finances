@@ -1,6 +1,7 @@
 import { tagged } from '@/_bff/common/errors/shared.errors'
 
 export class BankNotConfiguredError extends tagged('BankNotConfiguredError') {}
+export class BankConnectionNotFoundError extends tagged('BankConnectionNotFoundError') {}
 export class InvalidBankStateError extends tagged('InvalidBankStateError') {}
 export class BankAccountNotFoundError extends tagged('BankAccountNotFoundError') {}
 export class UnauthorizedSyncBankBalancesError extends tagged(

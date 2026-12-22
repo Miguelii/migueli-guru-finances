@@ -131,6 +131,23 @@ export function selectActiveConnections(supabaseClient: SbClient, purpose: BankP
         .overrideTypes<ActiveBankConnection[]>()
 }
 
+export type UserBankConnection = ActiveBankConnection & Pick<BankConnection, 'last_sync_status'>
+
+export function selectUserConnection(
+    supabaseClient: Pick<SbClient, 'from'>,
+    userId: string,
+    purpose: BankPurpose
+) {
+    return supabaseClient
+        .from(DBTables.BANK_CONNECTIONS)
+        .select(`${ACTIVE_CONNECTION_COLUMNS}, last_sync_status`)
+        .eq('user_id', userId)
+        .eq('purpose', purpose)
+        .not('account_uid', 'is', null)
+        .maybeSingle()
+        .overrideTypes<UserBankConnection>()
+}
+
 export function updateConnectionBalance(
     supabaseClient: SbClient,
     id: string,
