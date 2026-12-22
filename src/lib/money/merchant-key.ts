@@ -13,9 +13,9 @@ export const MERCHANT_NOISE_TOKENS: readonly string[] = [
     'pt',
 ]
 
-const NOISE_PATTERNS = [...MERCHANT_NOISE_TOKENS]
-    .sort((a, b) => b.length - a.length)
-    .map((token) => new RegExp(String.raw`\b${token}\b`, 'gu'))
+const NOISE_PATTERNS = MERCHANT_NOISE_TOKENS.toSorted((a, b) => b.length - a.length).map(
+    (token) => new RegExp(String.raw`\b${token}\b`, 'gu')
+)
 
 /**
  * Normalizes the merchant of a bank movement into a stable key used to match rules:
