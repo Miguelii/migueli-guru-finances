@@ -9,7 +9,7 @@ import {
     type MonthTotals,
 } from '@/types/Money'
 
-export const TOP_MERCHANTS_LIMIT = 5
+const TOP_MERCHANTS_LIMIT = 5
 
 const round = (value: number) => Math.round(value * 100) / 100
 

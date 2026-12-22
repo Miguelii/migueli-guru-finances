@@ -1,6 +1,6 @@
 // Card and transfer boilerplate that says nothing about the merchant. Refine from real data
 // after the first sync. Multi-word tokens are matched as whole phrases.
-export const MERCHANT_NOISE_TOKENS: readonly string[] = [
+const MERCHANT_NOISE_TOKENS: readonly string[] = [
     'compra',
     'pagamento',
     'pag',
