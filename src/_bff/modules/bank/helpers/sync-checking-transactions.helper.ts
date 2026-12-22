@@ -2,8 +2,8 @@ import 'server-only'
 
 import { Effect } from 'effect'
 import type { SbClient } from '@/_bff/common/db/types'
+import { runQuery } from '@/_bff/common/db/run-query.helper'
 import { ErrorCode } from '@/_bff/common/errors/error-codes'
-import { SbQueryError } from '@/_bff/common/errors/shared.errors'
 import { Logger } from '@/_bff/common/logger/logger'
 import {
     insertTransactions,
@@ -19,28 +19,6 @@ import {
 } from '@/_bff/modules/bank/helpers/map-transaction.helper'
 import { getTransactionsDateFrom } from '@/_bff/modules/bank/helpers/transactions-date-from.helper'
 import { getAccountTransactions } from '@/_bff/modules/bank/providers/enable-banking.provider'
-
-type QueryResult<T> = PromiseLike<{ data: T; error: { message: string } | null }>
-
-// Same dual check as the services: the promise can reject and the result can carry an error
-function query<T>(errorHash: ErrorCode, run: () => QueryResult<T>) {
-    return Effect.tryPromise({
-        try: run,
-        catch: (cause) => new SbQueryError({ cause, error_hash: errorHash }),
-    }).pipe(
-        Effect.flatMap(({ data, error }) =>
-            error
-                ? Effect.fail(
-                      new SbQueryError({
-                          cause: error,
-                          message: error.message,
-                          error_hash: errorHash,
-                      })
-                  )
-                : Effect.succeed(data)
-        )
-    )
-}
 
 /**
  * Reads the account's movements since the last stored one (or the full history window on the
@@ -58,11 +36,11 @@ export const syncCheckingTransactions = Effect.fn('syncCheckingTransactions')(fu
     connection: Pick<ActiveBankConnection, 'id' | 'user_id'>,
     accountUid: string
 ) {
-    const latest = yield* query(ErrorCode.BANK_GET_QUERY, () =>
+    const latest = yield* runQuery(ErrorCode.BANK_GET_QUERY, () =>
         selectLatestBookingDate(supabaseClient, connection.id)
     )
 
-    const rules = yield* query(ErrorCode.BANK_GET_QUERY, () =>
+    const rules = yield* runQuery(ErrorCode.BANK_GET_QUERY, () =>
         selectUserRules(supabaseClient, connection.user_id)
     )
 
@@ -99,10 +77,10 @@ export const syncCheckingTransactions = Effect.fn('syncCheckingTransactions')(fu
     }
 
     if (rows.length > 0) {
-        yield* query(ErrorCode.BANK_UPDATE_QUERY, () => insertTransactions(supabaseClient, rows))
+        yield* runQuery(ErrorCode.BANK_UPDATE_QUERY, () => insertTransactions(supabaseClient, rows))
     }
 
-    yield* query(ErrorCode.BANK_UPDATE_QUERY, () =>
+    yield* runQuery(ErrorCode.BANK_UPDATE_QUERY, () =>
         markTransactionsSynced(supabaseClient, connection.id)
     )
 })

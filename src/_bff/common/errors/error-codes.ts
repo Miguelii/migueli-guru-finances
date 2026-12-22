@@ -43,6 +43,17 @@ export enum ErrorCode {
     BANK_TRANSACTIONS_REQUEST = 'w6tq3d8h',
     BANK_SYNC_UNAUTHORIZED = 'n3vp8j5z',
 
+    // Money (categories, rules, movements)
+    MONEY_DB_CLIENT = 'b4nk7w2c',
+    MONEY_GET_QUERY = 'd8hr3x5m',
+    MONEY_WRITE_QUERY = 'f2vt9k6p',
+    MONEY_CATEGORY_NAME_TAKEN = 'g7sm4c8z',
+    MONEY_CATEGORY_IN_USE = 'j3wq6n9b',
+    MONEY_CATEGORY_NOT_FOUND = 'k5xd2h7r',
+    MONEY_MOVEMENT_NOT_FOUND = 'm9pf8t4v',
+    MONEY_RULE_PATTERN_EMPTY = 'n6cz3j5q',
+    MONEY_RULE_PATTERN_TAKEN = 'p4kw7y2d',
+
     // Portfolio snapshots
     SNAPSHOTS_DB_CLIENT = '8paaxd20',
     SNAPSHOTS_GET_QUERY = 'yrxqpoix',
