@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { currentMonthKey, monthRange, shiftMonth, toMonthKey } from '@/lib/money/month'
+import {
+    currentMonthKey,
+    getTrendMonths,
+    monthRange,
+    shiftMonth,
+    toMonthKey,
+} from '@/lib/money/month'
 
 describe('month helpers', () => {
     it('takes the month from a plain date without timezone shifts', () => {
@@ -17,6 +23,18 @@ describe('month helpers', () => {
         expect(shiftMonth('2026-01', -1)).toBe('2025-12')
         expect(shiftMonth('2026-12', 1)).toBe('2027-01')
         expect(shiftMonth('2026-12', -5)).toBe('2026-07')
+    })
+
+    it('lists the months of a trend ending at the given month, oldest first', () => {
+        expect(getTrendMonths('2026-12', 6)).toEqual([
+            '2026-07',
+            '2026-08',
+            '2026-09',
+            '2026-10',
+            '2026-11',
+            '2026-12',
+        ])
+        expect(getTrendMonths('2026-02', 3)).toEqual(['2025-12', '2026-01', '2026-02'])
     })
 
     it('reads the current month in the Lisbon timezone', () => {

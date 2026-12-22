@@ -6,6 +6,7 @@ import { DELETE_RULE_PROTECTED_CONTROLLER } from '@/_bff/modules/money/delete-ru
 import { GET_CATEGORIES_PROTECTED_CONTROLLER } from '@/_bff/modules/money/get-categories/get-categories.controller'
 import { GET_MOVEMENT_MONTHS_PROTECTED_CONTROLLER } from '@/_bff/modules/money/get-movement-months/get-movement-months.controller'
 import { GET_MOVEMENTS_PROTECTED_CONTROLLER } from '@/_bff/modules/money/get-movements/get-movements.controller'
+import { GET_OVERVIEW_PROTECTED_CONTROLLER } from '@/_bff/modules/money/get-overview/get-overview.controller'
 import { GET_RULES_PROTECTED_CONTROLLER } from '@/_bff/modules/money/get-rules/get-rules.controller'
 import { UPDATE_CATEGORY_PROTECTED_CONTROLLER } from '@/_bff/modules/money/update-category/update-category.controller'
 import { UPDATE_MOVEMENT_CATEGORY_PROTECTED_CONTROLLER } from '@/_bff/modules/money/update-movement-category/update-movement-category.controller'
@@ -20,6 +21,7 @@ export const MONEY_ROUTER = router({
     getMovements: GET_MOVEMENTS_PROTECTED_CONTROLLER,
     getMovementMonths: GET_MOVEMENT_MONTHS_PROTECTED_CONTROLLER,
     updateMovementCategory: UPDATE_MOVEMENT_CATEGORY_PROTECTED_CONTROLLER,
+    getOverview: GET_OVERVIEW_PROTECTED_CONTROLLER,
     getRules: GET_RULES_PROTECTED_CONTROLLER,
     updateRule: UPDATE_RULE_PROTECTED_CONTROLLER,
     deleteRule: DELETE_RULE_PROTECTED_CONTROLLER,

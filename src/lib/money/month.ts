@@ -46,3 +46,13 @@ export function currentMonthKey(now: Date = new Date()): string {
 
     return `${year}-${month}`
 }
+
+/**
+ * The `count` months ending at `month`, oldest first.
+ *
+ * @param month - Last month, `YYYY-MM`
+ * @param count - How many months to list
+ */
+export function getTrendMonths(month: string, count: number): string[] {
+    return Array.from({ length: count }, (_, index) => shiftMonth(month, index - (count - 1)))
+}
