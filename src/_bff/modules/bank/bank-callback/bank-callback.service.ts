@@ -71,10 +71,11 @@ const connectBankSession = Effect.fn('connectBankSession')(function* ({
     const createdSession = yield* createSession(config, code)
 
     // Some banks return the accounts only on the stored session, not on the creation response
-    const accounts =
+    const storedSession =
         createdSession.accounts.length > 0
-            ? createdSession.accounts
-            : (yield* getBankSession(config, createdSession.session_id)).accounts_data
+            ? null
+            : yield* getBankSession(config, createdSession.session_id)
+    const accounts = storedSession?.accounts_data ?? createdSession.accounts
     const session = { ...createdSession, accounts }
 
     if (accounts.length === 0) {
@@ -82,7 +83,7 @@ const connectBankSession = Effect.fn('connectBankSession')(function* ({
             level: 'warn',
             prefix: 'bankCallback',
             message: 'authorized session has no accounts',
-            metadata: { purpose: connection.purpose },
+            metadata: { purpose: connection.purpose, sessionStatus: storedSession?.status ?? null },
             userId,
         })
     }

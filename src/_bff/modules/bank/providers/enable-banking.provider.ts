@@ -29,6 +29,7 @@ const sessionResponseSchema = z.object({
 })
 
 const getSessionResponseSchema = z.object({
+    status: z.string(),
     accounts_data: z.array(z.object({ uid: z.string().min(1) })),
 })
 
