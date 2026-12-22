@@ -8,7 +8,11 @@ import {
     STATUS_BADGE,
 } from '@/modules/emergency-fund/emergency-fund-card.constants'
 import { getEmergencyFundStatus } from '@/modules/emergency-fund/emergency-fund-card.helpers'
-import { CHECKING_STATE_MESSAGE } from '@/modules/money/checking-account/checking-account.constants'
+import {
+    CHECKING_STATE_MESSAGE,
+    SYNCABLE_STATUSES,
+} from '@/modules/money/checking-account/checking-account.constants'
+import { SyncCheckingButton } from '@/modules/money/checking-account/sync-checking-button'
 
 type Props = {
     summary: BankBalanceSummary
@@ -24,6 +28,7 @@ export function CheckingAccountState({ summary }: Props) {
 
     const badge = STATUS_BADGE[status]
     const buttonLabel = CONNECT_BUTTON_LABEL[status]
+    const canSync = SYNCABLE_STATUSES.includes(status)
 
     return (
         <Card>
@@ -32,9 +37,12 @@ export function CheckingAccountState({ summary }: Props) {
                     <Badge variant={badge.variant}>{badge.label}</Badge>
                     <p className="text-sm text-muted-foreground">{message}</p>
                 </div>
-                {buttonLabel && (
-                    <div className="sm:w-56">
-                        <ConnectBankButton label={buttonLabel} purpose={BankPurpose.Checking} />
+                {(buttonLabel || canSync) && (
+                    <div className="flex flex-col gap-2 sm:w-56">
+                        {buttonLabel && (
+                            <ConnectBankButton label={buttonLabel} purpose={BankPurpose.Checking} />
+                        )}
+                        {canSync && <SyncCheckingButton />}
                     </div>
                 )}
             </CardContent>

@@ -42,6 +42,7 @@ export enum ErrorCode {
     BANK_BALANCES_REQUEST = 'u9hk3c7m',
     BANK_TRANSACTIONS_REQUEST = 'w6tq3d8h',
     BANK_SYNC_UNAUTHORIZED = 'n3vp8j5z',
+    BANK_CONNECTION_NOT_FOUND = 'z5rc7k2v',
 
     // Money (categories, rules, movements)
     MONEY_DB_CLIENT = 'b4nk7w2c',

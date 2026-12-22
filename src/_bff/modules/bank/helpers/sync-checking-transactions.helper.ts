@@ -18,6 +18,7 @@ import {
     toTransactionRow,
 } from '@/_bff/modules/bank/helpers/map-transaction.helper'
 import { getTransactionsDateFrom } from '@/_bff/modules/bank/helpers/transactions-date-from.helper'
+import { isWrongPeriodError } from '@/_bff/modules/bank/helpers/is-wrong-period-error.helper'
 import { getAccountTransactions } from '@/_bff/modules/bank/providers/enable-banking.provider'
 
 /**
@@ -49,7 +50,23 @@ export const syncCheckingTransactions = Effect.fn('syncCheckingTransactions')(fu
     const today = new Date().toISOString().slice(0, 10)
     const dateFrom = getTransactionsDateFrom(latest?.booking_date ?? null, today, isUserPresent)
 
-    const transactions = yield* getAccountTransactions(config, accountUid, dateFrom)
+    // Some banks serve fewer days of history than the window asked for: retry with the short one
+    const transactions = yield* getAccountTransactions(config, accountUid, dateFrom).pipe(
+        Effect.catchIf(isWrongPeriodError, (error) => {
+            const fallbackDateFrom = getTransactionsDateFrom(null, today, false)
+
+            if (fallbackDateFrom === dateFrom) return Effect.fail(error)
+
+            Logger({
+                level: 'warn',
+                prefix: 'syncCheckingTransactions',
+                message: 'bank refused the history window, retrying with a shorter one',
+                metadata: { connectionId: connection.id, dateFrom, fallbackDateFrom },
+            })
+
+            return getAccountTransactions(config, accountUid, fallbackDateFrom)
+        })
+    )
 
     const mappingContext = {
         userId: connection.user_id,
