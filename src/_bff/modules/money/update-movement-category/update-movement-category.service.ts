@@ -82,7 +82,8 @@ export const updateMovementCategory = Effect.fn('updateMovementCategory')(functi
         try: () =>
             updateMovementCategoryById(bd, userId, props.id, {
                 categoryId,
-                categorySource: categoryId === null ? null : CategorySource.Manual,
+                // Also when clearing: a manual choice (even "no category") is never recomputed
+                categorySource: CategorySource.Manual,
             }),
         catch: (cause) => new SbQueryError({ cause, error_hash: ErrorCode.MONEY_WRITE_QUERY }),
     })

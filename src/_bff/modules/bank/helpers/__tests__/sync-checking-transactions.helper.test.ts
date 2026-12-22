@@ -48,7 +48,9 @@ beforeEach(() => {
 })
 
 const run = () =>
-    Effect.runPromise(Effect.result(syncCheckingTransactions(client, config, connection, 'acc-1')))
+    Effect.runPromise(
+        Effect.result(syncCheckingTransactions(client, config, connection, 'acc-1', false))
+    )
 
 describe('syncCheckingTransactions', () => {
     it('inserts only booked movements, categorized from the user rules', async () => {

@@ -29,12 +29,14 @@ import { getAccountTransactions } from '@/_bff/modules/bank/providers/enable-ban
  * @param config - Enable Banking settings of the checking account
  * @param connection - The checking connection (id and owner)
  * @param accountUid - Authorized account to read
+ * @param isUserPresent - True from the bank callback, false from the cron
  */
 export const syncCheckingTransactions = Effect.fn('syncCheckingTransactions')(function* (
     supabaseClient: SbClient,
     config: EnableBankingConfig,
     connection: Pick<ActiveBankConnection, 'id' | 'user_id'>,
-    accountUid: string
+    accountUid: string,
+    isUserPresent: boolean
 ) {
     const latest = yield* runQuery(ErrorCode.BANK_GET_QUERY, () =>
         selectLatestBookingDate(supabaseClient, connection.id)
@@ -45,7 +47,7 @@ export const syncCheckingTransactions = Effect.fn('syncCheckingTransactions')(fu
     )
 
     const today = new Date().toISOString().slice(0, 10)
-    const dateFrom = getTransactionsDateFrom(latest?.booking_date ?? null, today)
+    const dateFrom = getTransactionsDateFrom(latest?.booking_date ?? null, today, isUserPresent)
 
     const transactions = yield* getAccountTransactions(config, accountUid, dateFrom)
 

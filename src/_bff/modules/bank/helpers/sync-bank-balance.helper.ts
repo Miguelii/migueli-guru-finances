@@ -42,11 +42,13 @@ function markStatus(supabaseClient: SbClient, id: string, status: BankSyncStatus
  * @param supabaseClient - Service-role client
  * @param config - Enable Banking settings
  * @param connection - Connection with an authorized account
+ * @param isUserPresent - True from the bank callback (the user just consented), false from the cron
  */
 export function syncBankBalance(
     supabaseClient: SbClient,
     config: EnableBankingConfig,
-    connection: ActiveBankConnection
+    connection: ActiveBankConnection,
+    isUserPresent = false
 ): Effect.Effect<void> {
     const { id, account_uid: accountUid, consent_valid_until: consentValidUntil } = connection
 
@@ -87,7 +89,13 @@ export function syncBankBalance(
         }
 
         if (connection.purpose === BankPurpose.Checking) {
-            yield* syncCheckingTransactions(supabaseClient, config, connection, accountUid)
+            yield* syncCheckingTransactions(
+                supabaseClient,
+                config,
+                connection,
+                accountUid,
+                isUserPresent
+            )
         }
     }).pipe(
         Effect.catchTag('EnableBankingRateLimitError', (error) => {

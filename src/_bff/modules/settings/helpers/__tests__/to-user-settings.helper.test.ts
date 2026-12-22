@@ -45,6 +45,15 @@ describe('storedExpensesSchema', () => {
         ).toEqual([RENT])
     })
 
+    it('keeps an item without a valid categoryId so it shows as Uncategorized', () => {
+        expect(
+            storedExpensesSchema.parse([{ id: 'c', name: 'Old', amountEur: 12, categoryId: null }])
+        ).toEqual([{ id: 'c', name: 'Old', amountEur: 12, categoryId: '' }])
+        expect(storedExpensesSchema.parse([{ id: 'd', name: 'Older', amountEur: 5 }])).toEqual([
+            { id: 'd', name: 'Older', amountEur: 5, categoryId: '' },
+        ])
+    })
+
     it('returns an empty list for anything but an array', () => {
         expect(storedExpensesSchema.parse(null)).toEqual([])
         expect(storedExpensesSchema.parse({})).toEqual([])

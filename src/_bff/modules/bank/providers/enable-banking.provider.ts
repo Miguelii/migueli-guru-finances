@@ -3,6 +3,7 @@ import 'server-only'
 import { Effect, Predicate, Schedule } from 'effect'
 import { z } from 'zod'
 import { ErrorCode } from '@/_bff/common/errors/error-codes'
+import { Logger } from '@/_bff/common/logger/logger'
 import { ENABLE_BANKING_API_URL, MAX_TRANSACTION_PAGES } from '@/_bff/modules/bank/bank.constants'
 import {
     type EnableBankingTransaction,
@@ -247,6 +248,16 @@ export function getAccountTransactions(
             continuationKey = response.continuation_key ?? null
 
             if (!continuationKey) break
+        }
+
+        // Older movements are never fetched: make the truncation visible in the logs
+        if (continuationKey) {
+            Logger({
+                level: 'warn',
+                prefix: 'getAccountTransactions',
+                message: 'transactions page limit reached, older movements were not read',
+                metadata: { pages: MAX_TRANSACTION_PAGES },
+            })
         }
 
         return transactions

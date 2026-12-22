@@ -12,8 +12,11 @@ export const addExpenseSchema = z.object({
 })
 
 // Shape of each item stored in the `monthly_expenses` JSON column
+// A missing or invalid categoryId (a half migrated item) is kept as '' so the expense still shows,
+// under "Uncategorized", instead of being dropped and deleted by the next write
 const storedExpenseSchema = addExpenseSchema.extend({
     id: z.string().min(1),
+    categoryId: z.string().catch(''),
 })
 
 // The JSON column is not enforced by the database: invalid items are dropped, not fatal

@@ -29,6 +29,10 @@ export const BALANCE_TYPE_PRIORITY = ['ITAV', 'CLAV', 'ITBD', 'CLBD', 'XPCD'] as
 export const TRANSACTIONS_HISTORY_DAYS = 730
 
 // Later syncs re-read this many days before the latest stored movement, so late bookings are not missed
+// Without the user present (cron) banks usually refuse history older than 90 days, so a first
+// sync that has to be retried by the cron asks for less
+export const TRANSACTIONS_UNATTENDED_HISTORY_DAYS = 89
+
 export const TRANSACTIONS_SYNC_OVERLAP_DAYS = 7
 
 // Safety stop for the continuation_key loop

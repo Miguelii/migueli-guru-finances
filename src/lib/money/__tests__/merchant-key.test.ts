@@ -22,4 +22,12 @@ describe('toMerchantKey', () => {
     it('returns an empty key when only noise is left', () => {
         expect(toMerchantKey('TRF 123456', null)).toBe('')
     })
+
+    it('never returns a key longer than the 80 characters a rule pattern allows', () => {
+        const key = toMerchantKey(null, `${'transferencia para conta de familiar '.repeat(6)}`)
+
+        expect(key.length).toBeLessThanOrEqual(80)
+        expect(key).toBe(key.trim())
+        expect(key.length).toBeGreaterThan(0)
+    })
 })

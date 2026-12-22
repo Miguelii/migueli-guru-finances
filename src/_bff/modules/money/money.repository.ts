@@ -148,6 +148,16 @@ export function deleteCategoryById(supabaseClient: SbClient, userId: string, id:
         .maybeSingle<{ id: string }>()
 }
 
+// Turns the movements of a category into plain uncategorized ones (not manual) before it is
+// deleted, so the rules can categorize them again afterwards
+export function releaseCategoryMovements(supabaseClient: SbClient, userId: string, id: string) {
+    return supabaseClient
+        .from(DBTables.BANK_TRANSACTIONS)
+        .update({ category_source: null })
+        .eq('user_id', userId)
+        .eq('category_id', id)
+}
+
 export async function selectMovementCategoryIds(supabaseClient: SbClient, userId: string) {
     return readAllPages((from, to) =>
         supabaseClient

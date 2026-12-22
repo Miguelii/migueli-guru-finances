@@ -25,18 +25,27 @@ CROSS JOIN (VALUES
 ) AS d (name, color, kind, legacy_key)
 ON CONFLICT DO NOTHING;
 
+-- Idempotent: only items that have no `categoryId` yet are rewritten, and the old `category` key
+-- stays on the item so the previous app version still reads it during the deploy window and a
+-- second run computes the same id. An item whose old value matches no category is left as is
+-- (it shows as "Uncategorized" in the app).
 UPDATE public.user_settings us
 SET monthly_expenses = COALESCE(
   (
     SELECT jsonb_agg(
-      (item - 'category') || jsonb_build_object(
-        'categoryId',
-        (
-          SELECT ec.id
-          FROM public.expense_categories ec
-          WHERE ec.user_id = us.user_id AND ec.legacy_key = item ->> 'category'
+      CASE
+        WHEN item ? 'categoryId' THEN item
+        ELSE item || jsonb_strip_nulls(
+          jsonb_build_object(
+            'categoryId',
+            (
+              SELECT ec.id
+              FROM public.expense_categories ec
+              WHERE ec.user_id = us.user_id AND ec.legacy_key = item ->> 'category'
+            )
+          )
         )
-      )
+      END
     )
     FROM jsonb_array_elements(us.monthly_expenses) AS item
   ),

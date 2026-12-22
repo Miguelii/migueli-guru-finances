@@ -105,11 +105,16 @@ const connectBankSession = Effect.fn('connectBankSession')(function* ({
         })
     }
 
-    yield* syncBankBalance(bd, config, {
-        ...connection,
-        account_uid: account.uid,
-        consent_valid_until: session.access.valid_until,
-    })
+    yield* syncBankBalance(
+        bd,
+        config,
+        {
+            ...connection,
+            account_uid: account.uid,
+            consent_valid_until: session.access.valid_until,
+        },
+        true
+    )
 
     expireCacheTags(getBankConnectionCacheTag(userId, connection.purpose))
 

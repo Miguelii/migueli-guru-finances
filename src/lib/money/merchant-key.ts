@@ -17,6 +17,9 @@ const NOISE_PATTERNS = MERCHANT_NOISE_TOKENS.toSorted((a, b) => b.length - a.len
     (token) => new RegExp(String.raw`\b${token}\b`, 'gu')
 )
 
+// Same bound as the CHECK on category_rules.pattern: a longer key could never become a rule
+const MERCHANT_KEY_MAX_LENGTH = 80
+
 /**
  * Normalizes the merchant of a bank movement into a stable key used to match rules:
  * lowercase, no accents, no digits or punctuation, no card/transfer noise words.
@@ -36,5 +39,7 @@ export function toMerchantKey(counterparty: string | null, description: string |
 
     return NOISE_PATTERNS.reduce((text, pattern) => text.replaceAll(pattern, ' '), letters)
         .replaceAll(/\s+/gu, ' ')
+        .trim()
+        .slice(0, MERCHANT_KEY_MAX_LENGTH)
         .trim()
 }
