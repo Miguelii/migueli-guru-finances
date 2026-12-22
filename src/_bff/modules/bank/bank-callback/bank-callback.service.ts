@@ -75,6 +75,25 @@ const connectBankSession = Effect.fn('connectBankSession')(function* ({
         createdSession.accounts.length > 0
             ? null
             : yield* getBankSession(config, createdSession.session_id)
+    // Shape only (field names, counts, account types): never the ids or the account numbers
+    Logger({
+        level: 'info',
+        prefix: 'bankCallback',
+        message: 'bank session response',
+        metadata: {
+            purpose: connection.purpose,
+            createdFields: Object.keys(createdSession).join(','),
+            createdAccounts: createdSession.accounts.length,
+            createdAccountTypes: createdSession.accounts
+                .map(({ cash_account_type }) => cash_account_type ?? 'none')
+                .join(','),
+            storedFields: storedSession ? Object.keys(storedSession).join(',') : null,
+            storedStatus: storedSession?.status ?? null,
+            storedAccounts: storedSession?.accounts_data.length ?? null,
+        },
+        userId,
+    })
+
     const accounts = storedSession?.accounts_data ?? createdSession.accounts
     const session = { ...createdSession, accounts }
 
