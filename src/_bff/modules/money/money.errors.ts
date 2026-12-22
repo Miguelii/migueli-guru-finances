@@ -8,5 +8,6 @@ export class CategoryNotFoundError extends tagged('CategoryNotFoundError') {}
 export class MovementNotFoundError extends tagged('MovementNotFoundError') {}
 // The merchant key is empty, a rule with it would match every movement
 export class RulePatternEmptyError extends tagged('RulePatternEmptyError') {}
+export class RuleNotFoundError extends tagged('RuleNotFoundError') {}
 // UNIQUE (user_id, pattern) on category_rules
 export class RulePatternTakenError extends tagged('RulePatternTakenError') {}

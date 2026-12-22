@@ -53,6 +53,7 @@ export enum ErrorCode {
     MONEY_MOVEMENT_NOT_FOUND = 'm9pf8t4v',
     MONEY_RULE_PATTERN_EMPTY = 'n6cz3j5q',
     MONEY_RULE_PATTERN_TAKEN = 'p4kw7y2d',
+    MONEY_RULE_NOT_FOUND = 'q8jn5b3w',
 
     // Portfolio snapshots
     SNAPSHOTS_DB_CLIENT = '8paaxd20',
