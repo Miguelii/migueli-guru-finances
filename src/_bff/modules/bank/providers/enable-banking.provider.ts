@@ -28,6 +28,10 @@ const sessionResponseSchema = z.object({
     access: z.object({ valid_until: z.string().min(1) }),
 })
 
+const getSessionResponseSchema = z.object({
+    accounts_data: z.array(z.object({ uid: z.string().min(1) })),
+})
+
 const balancesResponseSchema = z.object({
     balances: z.array(
         z.object({
@@ -191,6 +195,14 @@ export function createSession(config: EnableBankingConfig, code: string) {
         schema: sessionResponseSchema,
         errorHash: ErrorCode.BANK_SESSION_REQUEST,
         body: { code },
+    })
+}
+
+export function getBankSession(config: EnableBankingConfig, sessionId: string) {
+    return requestEnableBanking(config, {
+        path: `/sessions/${encodeURIComponent(sessionId)}`,
+        schema: getSessionResponseSchema,
+        errorHash: ErrorCode.BANK_SESSION_REQUEST,
     })
 }
 

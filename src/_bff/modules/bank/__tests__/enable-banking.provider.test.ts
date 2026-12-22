@@ -4,6 +4,7 @@ import {
     createSession,
     getAccountBalances,
     getAccountTransactions,
+    getBankSession,
 } from '@/_bff/modules/bank/providers/enable-banking.provider'
 import type { EnableBankingConfig } from '@/_bff/modules/bank/helpers/enable-banking-config.helper'
 
@@ -176,5 +177,22 @@ describe('getAccountTransactions', () => {
 
         expect(Result.isFailure(result) && result.failure._tag).toBe('EnableBankingRateLimitError')
         expect(fetchSpy).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe('getBankSession', () => {
+    it('should GET the session and return the accounts stored in it', async () => {
+        const fetchSpy = mockFetch(200, {
+            accounts: ['account-1'],
+            accounts_data: [{ uid: 'account-1', identification_hash: 'hash' }],
+        })
+
+        const result = await run(getBankSession(config, 'session 1'))
+
+        expect(Result.getOrThrow(result)).toEqual({ accounts_data: [{ uid: 'account-1' }] })
+        expect(fetchSpy).toHaveBeenCalledWith(
+            'https://api.enablebanking.com/sessions/session%201',
+            expect.objectContaining({ method: 'GET' })
+        )
     })
 })

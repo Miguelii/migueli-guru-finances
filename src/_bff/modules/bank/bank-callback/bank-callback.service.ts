@@ -19,7 +19,10 @@ import {
 } from '@/_bff/modules/bank/helpers/enable-banking-config.helper'
 import { getBankConnectionCacheTag } from '@/_bff/modules/bank/bank.constants'
 import { syncBankBalance } from '@/_bff/modules/bank/helpers/sync-bank-balance.helper'
-import { createSession } from '@/_bff/modules/bank/providers/enable-banking.provider'
+import {
+    createSession,
+    getBankSession,
+} from '@/_bff/modules/bank/providers/enable-banking.provider'
 import { getMovementsCacheTag } from '@/_bff/modules/money/money.constants'
 import { pickAccount } from '@/_bff/modules/bank/helpers/pick-account.helper'
 import {
@@ -65,7 +68,24 @@ const connectBankSession = Effect.fn('connectBankSession')(function* ({
     code,
     connection,
 }: ConnectSessionProps) {
-    const session = yield* createSession(config, code)
+    const createdSession = yield* createSession(config, code)
+
+    // Some banks return the accounts only on the stored session, not on the creation response
+    const accounts =
+        createdSession.accounts.length > 0
+            ? createdSession.accounts
+            : (yield* getBankSession(config, createdSession.session_id)).accounts_data
+    const session = { ...createdSession, accounts }
+
+    if (accounts.length === 0) {
+        Logger({
+            level: 'warn',
+            prefix: 'bankCallback',
+            message: 'authorized session has no accounts',
+            metadata: { purpose: connection.purpose },
+            userId,
+        })
+    }
 
     if (session.accounts.length > 1) {
         Logger({
