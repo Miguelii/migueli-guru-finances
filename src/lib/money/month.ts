@@ -56,3 +56,15 @@ export function currentMonthKey(now: Date = new Date()): string {
 export function getTrendMonths(month: string, count: number): string[] {
     return Array.from({ length: count }, (_, index) => shiftMonth(month, index - (count - 1)))
 }
+
+/**
+ * Months offered by a month picker, newest first. The selected and the current month are always
+ * included, so the picker never shows a value it cannot select.
+ *
+ * @param months - Months that have movements (`YYYY-MM`)
+ * @param selected - Month in use
+ * @param current - Current month
+ */
+export function buildMonthOptions(months: string[], selected: string, current: string): string[] {
+    return [...new Set([...months, selected, current])].toSorted((a, b) => b.localeCompare(a))
+}

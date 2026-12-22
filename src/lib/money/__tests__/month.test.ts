@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+    buildMonthOptions,
     currentMonthKey,
     getTrendMonths,
     monthRange,
@@ -41,5 +42,23 @@ describe('month helpers', () => {
         expect(currentMonthKey(new Date('2026-12-31T23:30:00Z'))).toBe('2026-12')
         // Summer time: 23:30 UTC on June 30 is already July 1 in Lisbon
         expect(currentMonthKey(new Date('2026-06-30T23:30:00Z'))).toBe('2026-07')
+    })
+})
+
+describe('buildMonthOptions', () => {
+    it('lists the months newest first and always includes the selected and current month', () => {
+        expect(buildMonthOptions(['2026-10', '2026-11'], '2026-09', '2026-12')).toEqual([
+            '2026-12',
+            '2026-11',
+            '2026-10',
+            '2026-09',
+        ])
+    })
+
+    it('does not repeat a month', () => {
+        expect(buildMonthOptions(['2026-12', '2026-11'], '2026-12', '2026-12')).toEqual([
+            '2026-12',
+            '2026-11',
+        ])
     })
 })
