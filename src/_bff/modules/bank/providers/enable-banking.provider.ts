@@ -3,7 +3,11 @@ import 'server-only'
 import { Effect, Predicate, Schedule } from 'effect'
 import { z } from 'zod'
 import { ErrorCode } from '@/_bff/common/errors/error-codes'
-import { ENABLE_BANKING_API_URL } from '@/_bff/modules/bank/bank.constants'
+import { ENABLE_BANKING_API_URL, MAX_TRANSACTION_PAGES } from '@/_bff/modules/bank/bank.constants'
+import {
+    type EnableBankingTransaction,
+    transactionSchema,
+} from '@/_bff/modules/bank/helpers/map-transaction.helper'
 import type { EnableBankingConfig } from '@/_bff/modules/bank/helpers/enable-banking-config.helper'
 import { signEnableBankingJwt } from '@/_bff/modules/bank/helpers/enable-banking-jwt.helper'
 import {
@@ -30,6 +34,11 @@ const balancesResponseSchema = z.object({
             balance_amount: z.object({ amount: z.string(), currency: z.string() }),
         })
     ),
+})
+
+const transactionsResponseSchema = z.object({
+    transactions: z.array(transactionSchema),
+    continuation_key: z.string().nullish(),
 })
 
 const errorBodySchema = z.object({
@@ -196,4 +205,50 @@ export function getAccountBalances(config: EnableBankingConfig, accountUid: stri
         }),
         Effect.map(({ balances }) => balances)
     )
+}
+
+/**
+ * Reads every page of booked and pending movements since `dateFrom`, following the bank's
+ * `continuation_key`. Pages are retried on transient failures only (same policy as balances).
+ *
+ * @param config - Enable Banking settings of the account's bank
+ * @param accountUid - Account to read
+ * @param dateFrom - First day to read, `YYYY-MM-DD`
+ */
+export function getAccountTransactions(
+    config: EnableBankingConfig,
+    accountUid: string,
+    dateFrom: string
+) {
+    const readPage = (continuationKey: string | null) => {
+        const query = new URLSearchParams({ date_from: dateFrom })
+        if (continuationKey) query.set('continuation_key', continuationKey)
+
+        return requestEnableBanking(config, {
+            path: `/accounts/${encodeURIComponent(accountUid)}/transactions?${query.toString()}`,
+            schema: transactionsResponseSchema,
+            errorHash: ErrorCode.BANK_TRANSACTIONS_REQUEST,
+        }).pipe(
+            Effect.retry({
+                schedule: retryPolicy,
+                while: Predicate.isTagged('EnableBankingUnavailableError'),
+            })
+        )
+    }
+
+    return Effect.gen(function* () {
+        const transactions: EnableBankingTransaction[] = []
+        let continuationKey: string | null = null
+
+        for (let page = 0; page < MAX_TRANSACTION_PAGES; page += 1) {
+            const response: z.infer<typeof transactionsResponseSchema> =
+                yield* readPage(continuationKey)
+            transactions.push(...response.transactions)
+            continuationKey = response.continuation_key ?? null
+
+            if (!continuationKey) break
+        }
+
+        return transactions
+    })
 }

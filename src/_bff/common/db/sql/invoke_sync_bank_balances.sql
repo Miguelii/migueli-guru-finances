@@ -1,4 +1,9 @@
-CREATE OR REPLACE FUNCTION public.invoke_sync_bank_balances()
+-- Migration note: the function gained a `purpose` argument. Drop the old zero-argument version
+-- first, otherwise a call without arguments would be ambiguous between the two overloads.
+DROP FUNCTION IF EXISTS public.invoke_sync_bank_balances();
+
+-- `purpose` NULL keeps the original behavior (emergency fund account): the body stays empty
+CREATE OR REPLACE FUNCTION public.invoke_sync_bank_balances(purpose text DEFAULT NULL)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -17,7 +22,10 @@ BEGIN
 
   PERFORM net.http_post(
     url     := _url,
-    body    := '{}'::jsonb,
+    body    := CASE
+      WHEN purpose IS NULL THEN '{}'::jsonb
+      ELSE jsonb_build_object('purpose', purpose)
+    END,
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
       'x-api-key', _api_key
@@ -32,4 +40,12 @@ SELECT cron.schedule(
   'sync-bank-balances',
   '0 7,13,19 * * *',
   $$ SELECT public.invoke_sync_bank_balances(); $$
+);
+
+-- Checking account (purpose CHECKING): balance + movements, 2 runs x 2 reads = 4 reads per day
+-- at most, assuming one page of movements. Drop to one run a day if it gets RATE_LIMITED.
+SELECT cron.schedule(
+  'sync-checking-account',
+  '0 7,19 * * *',
+  $$ SELECT public.invoke_sync_bank_balances('CHECKING'); $$
 );

@@ -40,6 +40,7 @@ export enum ErrorCode {
     BANK_AUTH_REQUEST = 'i7mw4s8f',
     BANK_SESSION_REQUEST = 'y4gb9t2p',
     BANK_BALANCES_REQUEST = 'u9hk3c7m',
+    BANK_TRANSACTIONS_REQUEST = 'w6tq3d8h',
     BANK_SYNC_UNAUTHORIZED = 'n3vp8j5z',
 
     // Portfolio snapshots

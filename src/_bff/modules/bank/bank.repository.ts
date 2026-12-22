@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { DBTables } from '@/_bff/common/db/types'
 import type { SbClient } from '@/_bff/common/db/types'
+import type { NewTransactionRow } from '@/_bff/modules/bank/helpers/map-transaction.helper'
 import { type BankConnection, type BankPurpose, BankSyncStatus } from '@/types/BankConnection'
 import {
     BANK_CONNECTION_PUBLIC_COLUMNS,
@@ -155,4 +156,45 @@ export function updateConnectionStatus(
         .from(DBTables.BANK_CONNECTIONS)
         .update({ last_sync_status: status })
         .eq('id', id)
+}
+
+export function selectLatestBookingDate(supabaseClient: SbClient, connectionId: string) {
+    return supabaseClient
+        .from(DBTables.BANK_TRANSACTIONS)
+        .select('booking_date')
+        .eq('connection_id', connectionId)
+        .order('booking_date', { ascending: false })
+        .limit(1)
+        .maybeSingle<{ booking_date: string }>()
+}
+
+export function selectUserRules(supabaseClient: SbClient, userId: string) {
+    return supabaseClient
+        .from(DBTables.CATEGORY_RULES)
+        .select('pattern, category_id')
+        .eq('user_id', userId)
+        .overrideTypes<{ pattern: string; category_id: string }[]>()
+}
+
+/**
+ * Inserts synced movements, skipping the ones already stored: a re-synced movement must never
+ * overwrite the category the user chose.
+ *
+ * @param supabaseClient - Service-role client
+ * @param rows - Movements to store
+ */
+export function insertTransactions(
+    supabaseClient: Pick<SbClient, 'from'>,
+    rows: NewTransactionRow[]
+) {
+    return supabaseClient
+        .from(DBTables.BANK_TRANSACTIONS)
+        .upsert(rows, { onConflict: 'connection_id,external_id', ignoreDuplicates: true })
+}
+
+export function markTransactionsSynced(supabaseClient: SbClient, connectionId: string) {
+    return supabaseClient
+        .from(DBTables.BANK_CONNECTIONS)
+        .update({ transactions_synced_at: new Date().toISOString() })
+        .eq('id', connectionId)
 }

@@ -25,6 +25,15 @@ export const BANK_CONSENT_DAYS = 89
 // Most current first: interim available, closing available, interim booked, closing booked, expected
 export const BALANCE_TYPE_PRIORITY = ['ITAV', 'CLAV', 'ITBD', 'CLBD', 'XPCD'] as const
 
+// First sync of the checking account asks for this much history (the bank may return less)
+export const TRANSACTIONS_HISTORY_DAYS = 730
+
+// Later syncs re-read this many days before the latest stored movement, so late bookings are not missed
+export const TRANSACTIONS_SYNC_OVERLAP_DAYS = 7
+
+// Safety stop for the continuation_key loop
+export const MAX_TRANSACTION_PAGES = 50
+
 // Columns read for the UI (never session_id / pending_state)
 export const BANK_CONNECTION_PUBLIC_COLUMNS =
     'account_uid, balance, currency, balance_updated_at, consent_valid_until, last_sync_status'

@@ -20,6 +20,7 @@ import {
 import { getBankConnectionCacheTag } from '@/_bff/modules/bank/bank.constants'
 import { syncBankBalance } from '@/_bff/modules/bank/helpers/sync-bank-balance.helper'
 import { createSession } from '@/_bff/modules/bank/providers/enable-banking.provider'
+import { getMovementsCacheTag } from '@/_bff/modules/money/money.constants'
 import { pickAccount } from '@/_bff/modules/bank/helpers/pick-account.helper'
 import {
     type ActiveBankConnection,
@@ -111,6 +112,10 @@ const connectBankSession = Effect.fn('connectBankSession')(function* ({
     })
 
     expireCacheTags(getBankConnectionCacheTag(userId, connection.purpose))
+
+    if (connection.purpose === BankPurpose.Checking) {
+        expireCacheTags(getMovementsCacheTag(userId))
+    }
 })
 
 export const bankCallback = Effect.fn('bankCallback')(
