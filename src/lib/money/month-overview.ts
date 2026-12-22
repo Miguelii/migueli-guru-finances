@@ -15,8 +15,9 @@ const round = (value: number) => Math.round(value * 100) / 100
 
 function toSortedTotals(totals: Map<string | null, number>): CategoryTotal[] {
     return [...totals.entries()]
-        .map(([categoryId, total]) => ({ categoryId, total: round(total) }))
-        .filter(({ total }) => total !== 0)
+        .flatMap(([categoryId, total]) =>
+            round(total) === 0 ? [] : [{ categoryId, total: round(total) }]
+        )
         .toSorted((a, b) => b.total - a.total)
 }
 

@@ -10,12 +10,17 @@ export function toMonthKey(date: string): string {
     return date.slice(0, 7)
 }
 
+type MonthRange = {
+    from: string
+    to: string
+}
+
 /**
  * First and last day of a month, as `YYYY-MM-DD`.
  *
  * @param month - `YYYY-MM`
  */
-export function monthRange(month: string): { from: string; to: string } {
+export function monthRange(month: string): MonthRange {
     const [year = 0, monthNumber = 1] = month.split('-').map(Number)
     const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()
 
