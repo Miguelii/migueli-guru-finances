@@ -24,6 +24,18 @@ export const EXPENSES_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/expenses` as const
 
 export const EMERGENCY_FUND_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/emergency-fund` as const
 
+export const MONEY_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/money` as const
+
+export const MONEY_OVERVIEW_ROUTE_PATH = `${MONEY_ROUTE_PATH}/overview` as const
+
+export const MONEY_MOVEMENTS_ROUTE_PATH = `${MONEY_ROUTE_PATH}/movements` as const
+
+export const MONEY_EXPENSES_ROUTE_PATH = `${MONEY_ROUTE_PATH}/expenses` as const
+
+export const MONEY_EMERGENCY_FUND_ROUTE_PATH = `${MONEY_ROUTE_PATH}/emergency-fund` as const
+
+export const MONEY_CATEGORIES_ROUTE_PATH = `${MONEY_ROUTE_PATH}/categories` as const
+
 export const NEWS_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/news` as const
 
 export const PRICES_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/prices` as const

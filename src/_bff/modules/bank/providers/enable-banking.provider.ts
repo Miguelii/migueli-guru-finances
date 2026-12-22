@@ -17,7 +17,9 @@ const authorizationResponseSchema = z.object({ url: z.string().min(1) })
 
 const sessionResponseSchema = z.object({
     session_id: z.string().min(1),
-    accounts: z.array(z.object({ uid: z.string().min(1) })),
+    accounts: z.array(
+        z.object({ uid: z.string().min(1), cash_account_type: z.string().nullish() })
+    ),
     access: z.object({ valid_until: z.string().min(1) }),
 })
 

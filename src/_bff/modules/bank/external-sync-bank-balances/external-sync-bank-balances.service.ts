@@ -8,6 +8,7 @@ import { createDBServerClient, verifyApiKey } from '@/_bff/common/db/db.utils'
 import { Logger } from '@/_bff/common/logger/logger'
 import { getEnableBankingConfig } from '@/_bff/modules/bank/helpers/enable-banking-config.helper'
 import { GET_BANK_CONNECTION_CACHE_KEY } from '@/_bff/modules/bank/bank.constants'
+import { BankPurpose } from '@/types/BankConnection'
 import { selectActiveConnections } from '@/_bff/modules/bank/bank.repository'
 import { syncBankBalance } from '@/_bff/modules/bank/helpers/sync-bank-balance.helper'
 import {
@@ -34,7 +35,8 @@ export const externalSyncBankBalances = Effect.fn('externalSyncBankBalances')(
             })
         }
 
-        const config = getEnableBankingConfig()
+        const purpose = BankPurpose.EmergencyFund
+        const config = getEnableBankingConfig(purpose)
 
         if (!config) {
             return yield* new BankNotConfiguredError({
@@ -50,7 +52,7 @@ export const externalSyncBankBalances = Effect.fn('externalSyncBankBalances')(
         })
 
         const { data: connections, error } = yield* Effect.tryPromise({
-            try: () => selectActiveConnections(bd),
+            try: () => selectActiveConnections(bd, purpose),
             catch: (cause) => new SbQueryError({ cause, error_hash: ErrorCode.BANK_GET_QUERY }),
         })
 

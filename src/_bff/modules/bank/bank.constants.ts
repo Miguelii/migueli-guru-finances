@@ -1,3 +1,5 @@
+import type { BankPurpose } from '@/types/BankConnection'
+
 export const GET_BANK_CONNECTION_CACHE_KEY = 'getBankConnection'
 
 export const GET_BANK_CONNECTION_REVALIDATE_TIME = 14400 // 4h
@@ -8,9 +10,10 @@ export const GET_BANK_CONNECTION_REVALIDATE_TIME = 14400 // 4h
  * for the sync cron, which updates every user).
  *
  * @param userId - Owner of the cached bank connection
+ * @param purpose - Which of the user's connections the entry holds
  */
-export const getBankConnectionCacheTag = (userId: string) =>
-    `${GET_BANK_CONNECTION_CACHE_KEY}:${userId}`
+export const getBankConnectionCacheTag = (userId: string, purpose: BankPurpose) =>
+    `${GET_BANK_CONNECTION_CACHE_KEY}:${userId}:${purpose}`
 
 export const ENABLE_BANKING_API_URL = 'https://api.enablebanking.com'
 

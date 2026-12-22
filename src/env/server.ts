@@ -12,6 +12,9 @@ export const ServerEnv = createEnv({
         ENABLE_BANKING_ASPSP_NAME: z.string(),
         ENABLE_BANKING_PRIVATE_KEY: z.string(),
         ENABLE_BANKING_ASPSP_COUNTRY: z.string(),
+        // Bank of the checking account (same Enable Banking app as the emergency fund account)
+        ENABLE_BANKING_CHECKING_ASPSP_NAME: z.optional(z.string()),
+        ENABLE_BANKING_CHECKING_ASPSP_COUNTRY: z.optional(z.string()),
         NEXT_SYNC_BANK_SECRET_KEY: z.string(),
     },
     runtimeEnv: {
@@ -25,6 +28,8 @@ export const ServerEnv = createEnv({
         ENABLE_BANKING_ASPSP_NAME: process.env.ENABLE_BANKING_ASPSP_NAME,
         ENABLE_BANKING_PRIVATE_KEY: process.env.ENABLE_BANKING_PRIVATE_KEY,
         ENABLE_BANKING_ASPSP_COUNTRY: process.env.ENABLE_BANKING_ASPSP_COUNTRY,
+        ENABLE_BANKING_CHECKING_ASPSP_NAME: process.env.ENABLE_BANKING_CHECKING_ASPSP_NAME,
+        ENABLE_BANKING_CHECKING_ASPSP_COUNTRY: process.env.ENABLE_BANKING_CHECKING_ASPSP_COUNTRY,
         NEXT_SYNC_BANK_SECRET_KEY: process.env.NEXT_SYNC_BANK_SECRET_KEY,
     },
 })

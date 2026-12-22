@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { DBTables } from '@/_bff/common/db/types'
 import type { SbClient } from '@/_bff/common/db/types'
-import { type BankConnection, BankSyncStatus } from '@/types/BankConnection'
+import { type BankConnection, type BankPurpose, BankSyncStatus } from '@/types/BankConnection'
 import {
     BANK_CONNECTION_PUBLIC_COLUMNS,
     GET_BANK_CONNECTION_CACHE_KEY,
@@ -21,22 +21,30 @@ type PublicBankConnection = Pick<
 
 export type ActiveBankConnection = Pick<
     BankConnection,
-    'id' | 'user_id' | 'account_uid' | 'consent_valid_until'
+    'id' | 'user_id' | 'purpose' | 'account_uid' | 'consent_valid_until'
 >
+
+const ACTIVE_CONNECTION_COLUMNS = 'id, user_id, purpose, account_uid, consent_valid_until'
 
 /**
  * Creates a cached function that fetches the user's bank connection (UI columns only).
  *
  * @param supabaseClient
  * @param userId - Scopes the query (`user_id` filter) and the cache key
+ * @param purpose - Which of the user's connections to read
  */
-export const getBankConnectionByUserIdFn = (supabaseClient: SbClient, userId: string) =>
+export const getBankConnectionByUserIdFn = (
+    supabaseClient: SbClient,
+    userId: string,
+    purpose: BankPurpose
+) =>
     unstable_cache(
         async () => {
             const { data, error } = await supabaseClient
                 .from(DBTables.BANK_CONNECTIONS)
                 .select(BANK_CONNECTION_PUBLIC_COLUMNS)
                 .eq('user_id', userId)
+                .eq('purpose', purpose)
                 .maybeSingle()
 
             if (error) throw error
@@ -44,34 +52,35 @@ export const getBankConnectionByUserIdFn = (supabaseClient: SbClient, userId: st
             // SAFETY: the selected columns are exactly PublicBankConnection's fields.
             return data as PublicBankConnection | null
         },
-        [GET_BANK_CONNECTION_CACHE_KEY, userId],
+        [GET_BANK_CONNECTION_CACHE_KEY, userId, purpose],
         {
             revalidate: GET_BANK_CONNECTION_REVALIDATE_TIME,
-            tags: [GET_BANK_CONNECTION_CACHE_KEY, getBankConnectionCacheTag(userId)],
+            tags: [GET_BANK_CONNECTION_CACHE_KEY, getBankConnectionCacheTag(userId, purpose)],
         }
     )
 
 /**
- * Creates the user's connection row if missing and stores the OAuth `state` of a new
- * authorization attempt. Existing session/balance columns are left untouched.
+ * Creates the user's connection row for the purpose if missing and stores the OAuth `state` of
+ * a new authorization attempt. Existing session/balance columns are left untouched.
  *
  * @param supabaseClient - Service-role client
  * @param userId - Owner of the row
- * @param props - Bank identification and the generated `state`
+ * @param props - Purpose, bank identification and the generated `state`
  */
 export function upsertPendingState(
     supabaseClient: SbClient,
     userId: string,
-    props: { aspspName: string; aspspCountry: string; pendingState: string }
+    props: { purpose: BankPurpose; aspspName: string; aspspCountry: string; pendingState: string }
 ) {
     return supabaseClient.from(DBTables.BANK_CONNECTIONS).upsert(
         {
             user_id: userId,
+            purpose: props.purpose,
             aspsp_name: props.aspspName,
             aspsp_country: props.aspspCountry,
             pending_state: props.pendingState,
         },
-        { onConflict: 'user_id' }
+        { onConflict: 'user_id,purpose' }
     )
 }
 
@@ -89,7 +98,7 @@ export function findConnectionByPendingState(
 ) {
     return supabaseClient
         .from(DBTables.BANK_CONNECTIONS)
-        .select('id, user_id, account_uid, consent_valid_until')
+        .select(ACTIVE_CONNECTION_COLUMNS)
         .eq('user_id', userId)
         .eq('pending_state', state)
         .maybeSingle<ActiveBankConnection>()
@@ -111,10 +120,11 @@ export function saveBankSession(
         .eq('id', id)
 }
 
-export function selectActiveConnections(supabaseClient: SbClient) {
+export function selectActiveConnections(supabaseClient: SbClient, purpose: BankPurpose) {
     return supabaseClient
         .from(DBTables.BANK_CONNECTIONS)
-        .select('id, user_id, account_uid, consent_valid_until')
+        .select(ACTIVE_CONNECTION_COLUMNS)
+        .eq('purpose', purpose)
         .not('session_id', 'is', null)
         .not('account_uid', 'is', null)
         .overrideTypes<ActiveBankConnection[]>()
