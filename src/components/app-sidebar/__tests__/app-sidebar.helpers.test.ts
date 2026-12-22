@@ -30,18 +30,27 @@ describe('getNavCounts', () => {
 
 describe('isNavItemActive', () => {
     it('matches the exact url', () => {
-        expect(isNavItemActive('/portfolio/positions', '/portfolio/positions')).toBe(true)
+        expect(isNavItemActive({ url: '/portfolio/positions' }, '/portfolio/positions')).toBe(true)
     })
 
     it('matches a page nested under the item', () => {
-        expect(isNavItemActive('/portfolio/money', '/portfolio/money/movements')).toBe(true)
+        expect(isNavItemActive({ url: '/portfolio/planning' }, '/portfolio/planning/house')).toBe(
+            true
+        )
+    })
+
+    it('matches any of the extra paths of an item (the Money tabs)', () => {
+        const money = { url: '/portfolio/overview', alsoActiveOn: ['/portfolio/movements'] }
+
+        expect(isNavItemActive(money, '/portfolio/movements')).toBe(true)
+        expect(isNavItemActive(money, '/portfolio/news')).toBe(false)
     })
 
     it('never keeps the dashboard active on other pages', () => {
-        expect(isNavItemActive('/portfolio', '/portfolio/money')).toBe(false)
+        expect(isNavItemActive({ url: '/portfolio' }, '/portfolio/overview')).toBe(false)
     })
 
     it('does not match a path that only shares a prefix', () => {
-        expect(isNavItemActive('/portfolio/news', '/portfolio/news-archive')).toBe(false)
+        expect(isNavItemActive({ url: '/portfolio/news' }, '/portfolio/news-archive')).toBe(false)
     })
 })

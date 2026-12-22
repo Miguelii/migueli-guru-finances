@@ -4,7 +4,6 @@ import {
     MONEY_EMERGENCY_FUND_ROUTE_PATH,
     MONEY_MOVEMENTS_ROUTE_PATH,
     MONEY_OVERVIEW_ROUTE_PATH,
-    MONEY_ROUTE_PATH,
 } from '@/lib/constants'
 import { buildTabHref, getActiveMoneyTab } from '@/modules/money/money-tabs/money-tabs.helpers'
 
@@ -19,9 +18,8 @@ describe('getActiveMoneyTab', () => {
         )
     })
 
-    it('falls back to Overview for the bare money path or an unknown one', () => {
-        expect(getActiveMoneyTab(MONEY_ROUTE_PATH)).toBe(MONEY_OVERVIEW_ROUTE_PATH)
-        expect(getActiveMoneyTab('/portfolio/money/unknown')).toBe(MONEY_OVERVIEW_ROUTE_PATH)
+    it('falls back to Overview for an unknown path', () => {
+        expect(getActiveMoneyTab('/portfolio/unknown')).toBe(MONEY_OVERVIEW_ROUTE_PATH)
     })
 
     it('does not mistake a path that only shares a prefix for a tab', () => {

@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { MoneyTabs } from '@/modules/money/money-tabs'
 
-type Props = LayoutProps<'/portfolio/money'>
+type Props = LayoutProps<'/portfolio'>
 
 export default function MoneyLayout({ children }: Props) {
     return (

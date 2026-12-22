@@ -16,7 +16,11 @@ import {
 } from 'lucide-react'
 import {
     CACHE_ROUTE_PATH,
-    MONEY_ROUTE_PATH,
+    MONEY_CATEGORIES_ROUTE_PATH,
+    MONEY_EMERGENCY_FUND_ROUTE_PATH,
+    MONEY_EXPENSES_ROUTE_PATH,
+    MONEY_MOVEMENTS_ROUTE_PATH,
+    MONEY_OVERVIEW_ROUTE_PATH,
     NEWS_ROUTE_PATH,
     PAYSLIPS_ROUTE_PATH,
     PLANNING_ROUTE_PATH,
@@ -39,6 +43,8 @@ export type NavCounts = Record<NavCountKey, number>
 type NavItem = {
     title: string
     url: string
+    // Other pages that keep this item active (the tabs of a page spread over several routes)
+    alsoActiveOn?: readonly string[]
     Icon: NavIcon
     countKey?: NavCountKey
 }
@@ -97,7 +103,13 @@ export const NAV_GROUPS: NavGroup[] = [
             },
             {
                 title: 'Money',
-                url: MONEY_ROUTE_PATH,
+                url: MONEY_OVERVIEW_ROUTE_PATH,
+                alsoActiveOn: [
+                    MONEY_MOVEMENTS_ROUTE_PATH,
+                    MONEY_EXPENSES_ROUTE_PATH,
+                    MONEY_EMERGENCY_FUND_ROUTE_PATH,
+                    MONEY_CATEGORIES_ROUTE_PATH,
+                ],
                 Icon: WalletIcon,
             },
         ],

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     title: 'Movements | Money | Migueli Guru Finances',
 }
 
-type Props = PageProps<'/portfolio/money/movements'>
+type Props = PageProps<'/portfolio/movements'>
 
 export default async function MoneyMovementsPage(props: Props) {
     const trpc = await createCaller()

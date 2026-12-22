@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     title: 'Overview | Money | Migueli Guru Finances',
 }
 
-type Props = PageProps<'/portfolio/money/overview'>
+type Props = PageProps<'/portfolio/overview'>
 
 export default async function MoneyOverviewPage(props: Props) {
     const trpc = await createCaller()

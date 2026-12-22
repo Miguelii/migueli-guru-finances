@@ -13,7 +13,7 @@ export function getPageTitle(pathname: string): string | null {
 
     const item = [...NAV_GROUPS, DEV_NAV_GROUP]
         .flatMap((group) => group.items)
-        .find((navItem) => isNavItemActive(navItem.url, pathname))
+        .find((navItem) => isNavItemActive(navItem, pathname))
 
     return item?.title ?? null
 }

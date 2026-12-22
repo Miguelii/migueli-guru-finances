@@ -7,16 +7,20 @@ export function buildNavHref(url: string, queryString: string) {
 }
 
 /**
- * Whether the sidebar item is the current page. Nested pages (the Money tabs) keep their item
- * active; the dashboard only matches itself because every page lives under its path.
+ * Whether the sidebar item is the current page: its url, a page nested under it, or one of
+ * its extra paths (the Money tabs). The dashboard only matches itself because every page
+ * lives under its path.
  *
- * @param url - Url of the sidebar item.
+ * @param item - Url of the sidebar item and the other paths that keep it active.
  * @param pathname - Current URL pathname.
  */
-export function isNavItemActive(url: string, pathname: string) {
-    if (pathname === url) return true
-
-    return url !== PRIVATE_ROUTE_PATH && pathname.startsWith(`${url}/`)
+export function isNavItemActive(
+    item: { url: string; alsoActiveOn?: readonly string[] },
+    pathname: string
+) {
+    return [item.url, ...(item.alsoActiveOn ?? [])].some(
+        (url) => pathname === url || (url !== PRIVATE_ROUTE_PATH && pathname.startsWith(`${url}/`))
+    )
 }
 
 export function getNavCounts(

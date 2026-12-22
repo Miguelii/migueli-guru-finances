@@ -52,7 +52,7 @@ export function NavMain({ isDev, counts }: Props) {
                         <SidebarMenu className="gap-1">
                             {group.items.map((item) => {
                                 const Icon = item.Icon
-                                const isActive = isNavItemActive(item.url, pathname)
+                                const isActive = isNavItemActive(item, pathname)
                                 return (
                                     <Link
                                         key={item.title}
