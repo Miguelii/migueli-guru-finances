@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Effect } from 'effect'
 import { BANK_CALLBACK_API_PATH } from '@/lib/constants'
+import type { BankPurpose } from '@/types/BankConnection'
 import { ErrorCode } from '@/_bff/common/errors/error-codes'
 import { CreateSbClientError, SbQueryError } from '@/_bff/common/errors/shared.errors'
 import { createDBServerClient } from '@/_bff/common/db/db.utils'
@@ -12,8 +13,11 @@ import { BANK_CONSENT_DAYS } from '@/_bff/modules/bank/bank.constants'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export const startBankConnection = Effect.fn('startBankConnection')(function* (userId: string) {
-    const config = getEnableBankingConfig()
+export const startBankConnection = Effect.fn('startBankConnection')(function* (
+    userId: string,
+    purpose: BankPurpose
+) {
+    const config = getEnableBankingConfig(purpose)
 
     if (!config) {
         return yield* new BankNotConfiguredError({
@@ -33,6 +37,7 @@ export const startBankConnection = Effect.fn('startBankConnection')(function* (u
     const { error } = yield* Effect.tryPromise({
         try: () =>
             upsertPendingState(bd, userId, {
+                purpose,
                 aspspName: config.aspspName,
                 aspspCountry: config.aspspCountry,
                 pendingState: state,

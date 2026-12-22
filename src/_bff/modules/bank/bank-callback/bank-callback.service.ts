@@ -1,17 +1,35 @@
 import { Effect } from 'effect'
 import { expireCacheTags } from '@/_bff/common/cache/expire-cache-tags.helper'
 import { type NextRequest, NextResponse } from 'next/server'
-import { EMERGENCY_FUND_ROUTE_PATH, HOME_PAGE_PATH } from '@/lib/constants'
+import {
+    HOME_PAGE_PATH,
+    MONEY_EMERGENCY_FUND_ROUTE_PATH,
+    MONEY_OVERVIEW_ROUTE_PATH,
+} from '@/lib/constants'
+import { BankPurpose } from '@/types/BankConnection'
 import { ErrorCode } from '@/_bff/common/errors/error-codes'
 import { CreateSbClientError, SbQueryError } from '@/_bff/common/errors/shared.errors'
 import { createDBServerClient } from '@/_bff/common/db/db.utils'
 import { Logger } from '@/_bff/common/logger/logger'
 import { getSession } from '@/_bff/modules/auth/helpers/get-session.helper'
-import { getEnableBankingConfig } from '@/_bff/modules/bank/helpers/enable-banking-config.helper'
+import type { SbClient } from '@/_bff/common/db/types'
+import {
+    type EnableBankingConfig,
+    getEnableBankingConfig,
+} from '@/_bff/modules/bank/helpers/enable-banking-config.helper'
 import { getBankConnectionCacheTag } from '@/_bff/modules/bank/bank.constants'
 import { syncBankBalance } from '@/_bff/modules/bank/helpers/sync-bank-balance.helper'
-import { createSession } from '@/_bff/modules/bank/providers/enable-banking.provider'
-import { findConnectionByPendingState, saveBankSession } from '@/_bff/modules/bank/bank.repository'
+import {
+    createSession,
+    getBankSession,
+} from '@/_bff/modules/bank/providers/enable-banking.provider'
+import { getMovementsCacheTag } from '@/_bff/modules/money/money.constants'
+import { pickAccount } from '@/_bff/modules/bank/helpers/pick-account.helper'
+import {
+    type ActiveBankConnection,
+    findConnectionByPendingState,
+    saveBankSession,
+} from '@/_bff/modules/bank/bank.repository'
 import {
     BankAccountNotFoundError,
     BankNotConfiguredError,
@@ -20,11 +38,110 @@ import {
 
 const BANK_RESULT_PARAM = 'bank'
 
-function redirectToEmergencyFund(request: NextRequest, result: 'connected' | 'error') {
-    const url = new URL(EMERGENCY_FUND_ROUTE_PATH, request.url)
+const PURPOSE_REDIRECT_PATH = {
+    [BankPurpose.EmergencyFund]: MONEY_EMERGENCY_FUND_ROUTE_PATH,
+    [BankPurpose.Checking]: MONEY_OVERVIEW_ROUTE_PATH,
+} as const satisfies Record<BankPurpose, string>
+
+function redirectAfterBank(
+    request: NextRequest,
+    purpose: BankPurpose,
+    result: 'connected' | 'error'
+) {
+    const url = new URL(PURPOSE_REDIRECT_PATH[purpose], request.url)
     url.searchParams.set(BANK_RESULT_PARAM, result)
     return NextResponse.redirect(url)
 }
+
+type ConnectSessionProps = {
+    bd: SbClient
+    config: EnableBankingConfig
+    userId: string
+    code: string
+    connection: ActiveBankConnection
+}
+
+const connectBankSession = Effect.fn('connectBankSession')(function* ({
+    bd,
+    config,
+    userId,
+    code,
+    connection,
+}: ConnectSessionProps) {
+    const createdSession = yield* createSession(config, code)
+
+    // Some banks return the accounts only on the stored session, not on the creation response
+    const accounts =
+        createdSession.accounts.length > 0
+            ? createdSession.accounts
+            : (yield* getBankSession(config, createdSession.session_id)).accounts_data
+    const session = { ...createdSession, accounts }
+
+    if (accounts.length === 0) {
+        Logger({
+            level: 'warn',
+            prefix: 'bankCallback',
+            message: 'authorized session has no accounts',
+            metadata: { purpose: connection.purpose },
+            userId,
+        })
+    }
+
+    if (session.accounts.length > 1) {
+        Logger({
+            level: 'warn',
+            prefix: 'bankCallback',
+            message: 'consent covers several accounts, tracking the current account',
+            metadata: { accounts: session.accounts.length, purpose: connection.purpose },
+            userId,
+        })
+    }
+
+    const account = pickAccount(session.accounts)
+
+    if (!account) {
+        return yield* new BankAccountNotFoundError({
+            cause: null,
+            message: 'The authorized session has no accounts',
+            error_hash: ErrorCode.BANK_NO_ACCOUNT,
+        })
+    }
+
+    const { error: saveError } = yield* Effect.tryPromise({
+        try: () =>
+            saveBankSession(bd, connection.id, {
+                sessionId: session.session_id,
+                accountUid: account.uid,
+                consentValidUntil: session.access.valid_until,
+            }),
+        catch: (cause) => new SbQueryError({ cause, error_hash: ErrorCode.BANK_UPDATE_QUERY }),
+    })
+
+    if (saveError) {
+        return yield* new SbQueryError({
+            cause: saveError,
+            message: saveError.message,
+            error_hash: ErrorCode.BANK_UPDATE_QUERY,
+        })
+    }
+
+    yield* syncBankBalance(
+        bd,
+        config,
+        {
+            ...connection,
+            account_uid: account.uid,
+            consent_valid_until: session.access.valid_until,
+        },
+        true
+    )
+
+    expireCacheTags(getBankConnectionCacheTag(userId, connection.purpose))
+
+    if (connection.purpose === BankPurpose.Checking) {
+        expireCacheTags(getMovementsCacheTag(userId))
+    }
+})
 
 export const bankCallback = Effect.fn('bankCallback')(
     function* (request: NextRequest) {
@@ -42,15 +159,6 @@ export const bankCallback = Effect.fn('bankCallback')(
                 cause: { error: searchParams.get('error'), hasCode: Boolean(code) },
                 message: searchParams.get('error_description') ?? 'Missing code or state',
                 error_hash: ErrorCode.BANK_INVALID_STATE,
-            })
-        }
-
-        const config = getEnableBankingConfig()
-
-        if (!config) {
-            return yield* new BankNotConfiguredError({
-                cause: null,
-                error_hash: ErrorCode.BANK_NOT_CONFIGURED,
             })
         }
 
@@ -81,44 +189,28 @@ export const bankCallback = Effect.fn('bankCallback')(
             })
         }
 
-        const session = yield* createSession(config, code)
-        const account = session.accounts[0]
+        // The purpose lives on the connection row, so it is only known from here on
+        const config = getEnableBankingConfig(connection.purpose)
 
-        if (!account) {
-            return yield* new BankAccountNotFoundError({
+        if (!config) {
+            return yield* new BankNotConfiguredError({
                 cause: null,
-                message: 'The authorized session has no accounts',
-                error_hash: ErrorCode.BANK_NO_ACCOUNT,
+                error_hash: ErrorCode.BANK_NOT_CONFIGURED,
             })
         }
 
-        const { error: saveError } = yield* Effect.tryPromise({
-            try: () =>
-                saveBankSession(bd, connection.id, {
-                    sessionId: session.session_id,
-                    accountUid: account.uid,
-                    consentValidUntil: session.access.valid_until,
-                }),
-            catch: (cause) => new SbQueryError({ cause, error_hash: ErrorCode.BANK_UPDATE_QUERY }),
-        })
-
-        if (saveError) {
-            return yield* new SbQueryError({
-                cause: saveError,
-                message: saveError.message,
-                error_hash: ErrorCode.BANK_UPDATE_QUERY,
+        return yield* connectBankSession({ bd, config, userId: user.id, code, connection }).pipe(
+            Effect.map(() => redirectAfterBank(request, connection.purpose, 'connected')),
+            Effect.catch((error) => {
+                Logger({
+                    level: 'error',
+                    prefix: 'bankCallback',
+                    message: `${error._tag} failed`,
+                    error,
+                })
+                return Effect.succeed(redirectAfterBank(request, connection.purpose, 'error'))
             })
-        }
-
-        yield* syncBankBalance(bd, config, {
-            ...connection,
-            account_uid: account.uid,
-            consent_valid_until: session.access.valid_until,
-        })
-
-        expireCacheTags(getBankConnectionCacheTag(user.id))
-
-        return redirectToEmergencyFund(request, 'connected')
+        )
     },
     (effect, request) =>
         effect.pipe(
@@ -129,7 +221,10 @@ export const bankCallback = Effect.fn('bankCallback')(
                     message: `${error._tag} failed`,
                     error,
                 })
-                return Effect.succeed(redirectToEmergencyFund(request, 'error'))
+                // The purpose is unknown before the connection is found
+                return Effect.succeed(
+                    redirectAfterBank(request, BankPurpose.EmergencyFund, 'error')
+                )
             })
         )
 )

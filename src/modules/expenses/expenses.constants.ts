@@ -1,82 +1,9 @@
-import { ExpenseCategory } from '@/types/Expense'
+import { CATEGORY_COLOR_META } from '@/lib/money/category-colors'
 
-type CategoryMeta = {
-    label: string
-    // SVG fill for the chart
-    color: string
-    // Swatch class for lists and selects
-    swatchClassName: string
-}
+// Group shown for expenses whose category was deleted or is unknown
+export const UNCATEGORIZED_LABEL = 'Uncategorized'
 
-export const EXPENSE_CATEGORY_META: Record<ExpenseCategory, CategoryMeta> = {
-    [ExpenseCategory.Housing]: {
-        label: 'Housing',
-        color: 'var(--color-expense-housing)',
-        swatchClassName: 'bg-expense-housing',
-    },
-    [ExpenseCategory.Gym]: {
-        label: 'Gym',
-        color: 'var(--color-expense-gym)',
-        swatchClassName: 'bg-expense-gym',
-    },
-    [ExpenseCategory.Food]: {
-        label: 'Food',
-        color: 'var(--color-expense-food)',
-        swatchClassName: 'bg-expense-food',
-    },
-    [ExpenseCategory.Transport]: {
-        label: 'Transport',
-        color: 'var(--color-expense-transport)',
-        swatchClassName: 'bg-expense-transport',
-    },
-    [ExpenseCategory.Car]: {
-        label: 'Car',
-        color: 'var(--color-expense-car)',
-        swatchClassName: 'bg-expense-car',
-    },
-    [ExpenseCategory.Bills]: {
-        label: 'Bills & subscriptions',
-        color: 'var(--color-expense-bills)',
-        swatchClassName: 'bg-expense-bills',
-    },
-    [ExpenseCategory.Health]: {
-        label: 'Health',
-        color: 'var(--color-expense-health)',
-        swatchClassName: 'bg-expense-health',
-    },
-    [ExpenseCategory.Leisure]: {
-        label: 'Leisure',
-        color: 'var(--color-expense-leisure)',
-        swatchClassName: 'bg-expense-leisure',
-    },
-    [ExpenseCategory.Saving]: {
-        label: 'Saving',
-        color: 'var(--color-expense-saving)',
-        swatchClassName: 'bg-expense-saving',
-    },
-    [ExpenseCategory.VacationFund]: {
-        label: 'Vacation fund',
-        color: 'var(--color-expense-vacation)',
-        swatchClassName: 'bg-expense-vacation',
-    },
-    [ExpenseCategory.Investment]: {
-        label: 'Investment',
-        color: 'var(--color-expense-investment)',
-        swatchClassName: 'bg-expense-investment',
-    },
-    [ExpenseCategory.GeneralExpenses]: {
-        label: 'General expenses',
-        color: 'var(--color-expense-general)',
-        swatchClassName: 'bg-expense-general',
-    },
-    [ExpenseCategory.Other]: {
-        label: 'Other',
-        color: 'var(--color-expense-other)',
-        swatchClassName: 'bg-expense-other',
-    },
-}
-
-export const EXPENSE_CATEGORY_ORDER = Object.values(ExpenseCategory)
+export const UNCATEGORIZED_COLOR_META = CATEGORY_COLOR_META['category-13']
 
 export const SANKEY_COLORS = {
     salary: 'var(--color-brand)',

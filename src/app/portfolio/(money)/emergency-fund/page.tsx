@@ -4,7 +4,7 @@ import { searchParamsCache } from '@/lib/core/searchParams'
 import { EmergencyFundCard } from '@/modules/emergency-fund/emergency-fund-card'
 
 export const metadata: Metadata = {
-    title: 'Emergency Fund | Migueli Guru Finances',
+    title: 'Emergency Fund | Money | Migueli Guru Finances',
 }
 
 type Props = PageProps<'/portfolio/emergency-fund'>

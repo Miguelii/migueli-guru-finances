@@ -4,12 +4,14 @@ import { Landmark, Loader2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { trpcClient } from '@/lib/trpc'
+import { BankPurpose } from '@/types/BankConnection'
 
 type Props = {
     label: string
+    purpose?: BankPurpose
 }
 
-export function ConnectBankButton({ label }: Props) {
+export function ConnectBankButton({ label, purpose = BankPurpose.EmergencyFund }: Props) {
     const startConnection = trpcClient.bank.startConnection.useMutation({
         // Hands the browser to the bank, which redirects back to /api/bank/callback
         onSuccess: ({ url }) => window.location.assign(url),
@@ -22,7 +24,7 @@ export function ConnectBankButton({ label }: Props) {
         <Button
             variant="outline"
             size="sm"
-            onClick={() => startConnection.mutate()}
+            onClick={() => startConnection.mutate({ purpose })}
             disabled={isRedirecting}
             className="cursor-pointer w-full"
         >

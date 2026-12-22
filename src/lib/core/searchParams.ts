@@ -3,6 +3,7 @@ import {
     parseAsArrayOf,
     parseAsBoolean,
     parseAsInteger,
+    createParser,
     parseAsString,
     parseAsStringLiteral,
     type UrlKeys,
@@ -15,6 +16,7 @@ import {
 } from '@/lib/constants/positions'
 import { ALL_TRANSACTION_ASSETS, ALL_TRANSACTION_TYPES } from '@/lib/constants/transactions'
 import { ALL_NEWS_ASSETS } from '@/lib/constants/news'
+import { ALL_MOVEMENT_CATEGORIES, MOVEMENT_DIRECTIONS } from '@/lib/constants/money'
 import { TickerType } from '@/types/core/TickerType'
 import { TransactionType } from '@/types/Transaction'
 import { LogLevel } from '@/types/Log'
@@ -37,6 +39,11 @@ export const paramsUrlKeys: UrlKeys<typeof paramsParsers> = {
     positions_id: 'positions_id',
     news_asset: 'news_asset',
     payslips_year: 'payslips_year',
+    money_month: 'money_month',
+    money_movement_id: 'money_movement_id',
+    movements_category: 'movements_category',
+    movements_direction: 'movements_direction',
+    movements_search: 'movements_search',
 }
 
 // Result of the bank connection flow (Enable Banking), set by /api/bank/callback
@@ -76,6 +83,27 @@ export const newsAssetParser = parseAsString.withDefault(ALL_NEWS_ASSETS)
 // Payslips page: client-only year shown in the table (defaults to the latest year with payslips)
 export const payslipsYearParser = parseAsInteger
 
+const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
+
+// Money page: the month shown by Overview and Movements (`YYYY-MM`). It has no default on
+// purpose: pages fall back to `currentMonthKey()` per request, a module-level default would go
+// stale in a long-lived server process
+export const moneyMonthParser = createParser({
+    parse: (value) => (MONTH_KEY_PATTERN.test(value) ? value : null),
+    serialize: (value) => value,
+})
+
+// Movements tab: client-only filters over the month rendered by the server, and the open drawer
+export const moneyMovementIdParser = parseAsString
+
+export const movementsCategoryParser = parseAsString.withDefault(ALL_MOVEMENT_CATEGORIES)
+
+export const movementsDirectionParser = parseAsStringLiteral(MOVEMENT_DIRECTIONS).withDefault(
+    MOVEMENT_DIRECTIONS[0]
+)
+
+export const movementsSearchParser = parseAsString.withDefault('')
+
 const paramsParsers = {
     hide_prices: parseAsBoolean.withDefault(false),
     filter_asset: parseAsString.withDefault(ALL_TRANSACTION_ASSETS),
@@ -94,6 +122,11 @@ const paramsParsers = {
     positions_id: positionsIdParser,
     news_asset: newsAssetParser,
     payslips_year: payslipsYearParser,
+    money_month: moneyMonthParser,
+    money_movement_id: moneyMovementIdParser,
+    movements_category: movementsCategoryParser,
+    movements_direction: movementsDirectionParser,
+    movements_search: movementsSearchParser,
 } as const
 
 export const searchParamsCache = createSearchParamsCache(paramsParsers)

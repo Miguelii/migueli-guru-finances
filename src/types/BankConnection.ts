@@ -1,3 +1,8 @@
+export enum BankPurpose {
+    EmergencyFund = 'EMERGENCY_FUND',
+    Checking = 'CHECKING',
+}
+
 export enum BankSyncStatus {
     Ok = 'OK',
     Expired = 'EXPIRED',
@@ -9,6 +14,7 @@ export enum BankSyncStatus {
 export type BankConnection = {
     id: string
     user_id: string
+    purpose: BankPurpose
     aspsp_name: string
     aspsp_country: string
     pending_state: string | null
@@ -19,6 +25,8 @@ export type BankConnection = {
     currency: string | null
     balance_updated_at: string | null
     last_sync_status: BankSyncStatus | null
+    // Last successful movements sync (checking account only)
+    transactions_synced_at: string | null
     created_at: string
 }
 

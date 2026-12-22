@@ -5,10 +5,11 @@ import type { SbClient } from '@/_bff/common/db/types'
 import { ErrorCode } from '@/_bff/common/errors/error-codes'
 import { SbQueryError } from '@/_bff/common/errors/shared.errors'
 import { Logger } from '@/_bff/common/logger/logger'
-import { BankSyncStatus } from '@/types/BankConnection'
+import { BankPurpose, BankSyncStatus } from '@/types/BankConnection'
 import type { EnableBankingConfig } from '@/_bff/modules/bank/helpers/enable-banking-config.helper'
 import { EnableBankingRequestError } from '@/_bff/modules/bank/bank.errors'
 import { getAccountBalances } from '@/_bff/modules/bank/providers/enable-banking.provider'
+import { syncCheckingTransactions } from '@/_bff/modules/bank/helpers/sync-checking-transactions.helper'
 import { pickBalance } from '@/_bff/modules/bank/helpers/pick-balance.helper'
 import {
     type ActiveBankConnection,
@@ -41,11 +42,13 @@ function markStatus(supabaseClient: SbClient, id: string, status: BankSyncStatus
  * @param supabaseClient - Service-role client
  * @param config - Enable Banking settings
  * @param connection - Connection with an authorized account
+ * @param isUserPresent - True from the bank callback (the user just consented), false from the cron
  */
 export function syncBankBalance(
     supabaseClient: SbClient,
     config: EnableBankingConfig,
-    connection: ActiveBankConnection
+    connection: ActiveBankConnection,
+    isUserPresent = false
 ): Effect.Effect<void> {
     const { id, account_uid: accountUid, consent_valid_until: consentValidUntil } = connection
 
@@ -83,6 +86,16 @@ export function syncBankBalance(
                 message: error.message,
                 error_hash: ErrorCode.BANK_UPDATE_QUERY,
             })
+        }
+
+        if (connection.purpose === BankPurpose.Checking) {
+            yield* syncCheckingTransactions(
+                supabaseClient,
+                config,
+                connection,
+                accountUid,
+                isUserPresent
+            )
         }
     }).pipe(
         Effect.catchTag('EnableBankingRateLimitError', (error) => {

@@ -40,7 +40,20 @@ export enum ErrorCode {
     BANK_AUTH_REQUEST = 'i7mw4s8f',
     BANK_SESSION_REQUEST = 'y4gb9t2p',
     BANK_BALANCES_REQUEST = 'u9hk3c7m',
+    BANK_TRANSACTIONS_REQUEST = 'w6tq3d8h',
     BANK_SYNC_UNAUTHORIZED = 'n3vp8j5z',
+
+    // Money (categories, rules, movements)
+    MONEY_DB_CLIENT = 'b4nk7w2c',
+    MONEY_GET_QUERY = 'd8hr3x5m',
+    MONEY_WRITE_QUERY = 'f2vt9k6p',
+    MONEY_CATEGORY_NAME_TAKEN = 'g7sm4c8z',
+    MONEY_CATEGORY_IN_USE = 'j3wq6n9b',
+    MONEY_CATEGORY_NOT_FOUND = 'k5xd2h7r',
+    MONEY_MOVEMENT_NOT_FOUND = 'm9pf8t4v',
+    MONEY_RULE_PATTERN_EMPTY = 'n6cz3j5q',
+    MONEY_RULE_PATTERN_TAKEN = 'p4kw7y2d',
+    MONEY_RULE_NOT_FOUND = 'q8jn5b3w',
 
     // Portfolio snapshots
     SNAPSHOTS_DB_CLIENT = '8paaxd20',
@@ -70,6 +83,7 @@ export enum ErrorCode {
     SETTINGS_UPDATE_QUERY = 'glchvv45',
     SETTINGS_EXPENSES_READ_QUERY = 'rmuxl0y5',
     SETTINGS_EXPENSES_WRITE_QUERY = '6n4dekj4',
+    SETTINGS_EXPENSE_CATEGORY_INVALID = 'r3hv8d2k',
 
     // Logs
     LOGS_DB_CLIENT = 'w5fk8r2c',

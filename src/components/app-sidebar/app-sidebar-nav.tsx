@@ -19,7 +19,7 @@ import {
     type NavCounts,
     type NavGroup,
 } from '@/components/app-sidebar/app-sidebar.constants'
-import { buildNavHref } from '@/components/app-sidebar/app-sidebar.helpers'
+import { buildNavHref, isNavItemActive } from '@/components/app-sidebar/app-sidebar.helpers'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 
@@ -52,7 +52,7 @@ export function NavMain({ isDev, counts }: Props) {
                         <SidebarMenu className="gap-1">
                             {group.items.map((item) => {
                                 const Icon = item.Icon
-                                const isActive = pathname === item.url
+                                const isActive = isNavItemActive(item, pathname)
                                 return (
                                     <Link
                                         key={item.title}

@@ -4,6 +4,11 @@ import {
     GET_ASSET_EVENTS_CACHE_KEY,
     GET_ASSET_NEWS_CACHE_KEY,
 } from '@/_bff/modules/news/news.constants'
+import {
+    GET_CATEGORIES_CACHE_KEY,
+    GET_CATEGORY_RULES_CACHE_KEY,
+    MOVEMENTS_CACHE_KEY,
+} from '@/_bff/modules/money/money.constants'
 import { GET_PAYSLIPS_CACHE_KEY } from '@/_bff/modules/payslips/payslips.constants'
 import { GET_USER_SETTINGS_CACHE_KEY } from '@/_bff/modules/settings/settings.constants'
 import { GET_PORTFOLIO_SNAPSHOTS_CACHE_KEY } from '@/_bff/modules/snapshots/snapshots.constants'
@@ -19,6 +24,9 @@ export const CACHE_KEYS = [
     GET_ASSET_EVENTS_CACHE_KEY,
     GET_PAYSLIPS_CACHE_KEY,
     GET_USER_SETTINGS_CACHE_KEY,
+    MOVEMENTS_CACHE_KEY,
+    GET_CATEGORIES_CACHE_KEY,
+    GET_CATEGORY_RULES_CACHE_KEY,
 ] as const
 
 export type CacheKey = (typeof CACHE_KEYS)[number]
@@ -33,4 +41,7 @@ export const CACHE_KEY_DESCRIPTION: Record<CacheKey, string> = {
     [GET_ASSET_EVENTS_CACHE_KEY]: 'Upcoming earnings and dividend dates per stock (Yahoo Finance)',
     [GET_PAYSLIPS_CACHE_KEY]: 'Monthly payslips of every user (payslips table)',
     [GET_USER_SETTINGS_CACHE_KEY]: 'Salary and goals of every user (user_settings table)',
+    [MOVEMENTS_CACHE_KEY]: 'Checking account movements of every user (bank_transactions table)',
+    [GET_CATEGORIES_CACHE_KEY]: 'Categories of every user (expense_categories table)',
+    [GET_CATEGORY_RULES_CACHE_KEY]: 'Categorization rules of every user (category_rules table)',
 }

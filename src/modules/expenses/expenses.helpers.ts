@@ -1,14 +1,22 @@
-import type { Expense, ExpenseCategory } from '@/types/Expense'
+import { CATEGORY_COLOR_META } from '@/lib/money/category-colors'
+import type { Expense } from '@/types/Expense'
+import type { Category } from '@/types/Money'
 import {
-    EXPENSE_CATEGORY_META,
-    EXPENSE_CATEGORY_ORDER,
     SANKEY_COLORS,
     SANKEY_HEIGHT_PER_LEAF_PX,
     SANKEY_MIN_HEIGHT_PX,
+    UNCATEGORIZED_COLOR_META,
+    UNCATEGORIZED_LABEL,
 } from '@/modules/expenses/expenses.constants'
 
 export type ExpenseGroup = {
-    category: ExpenseCategory
+    // null is the "Uncategorized" group
+    categoryId: string | null
+    label: string
+    // SVG fill for the chart
+    color: string
+    // Swatch class for lists
+    swatchClassName: string
     totalEur: number
     expenses: Expense[]
 }
@@ -46,28 +54,57 @@ type Income = {
     mealAllowanceEur: number
 }
 
+function toGroup(
+    meta: Pick<ExpenseGroup, 'categoryId' | 'label' | 'color' | 'swatchClassName'>,
+    expenses: Expense[]
+): ExpenseGroup[] {
+    if (expenses.length === 0) return []
+
+    const sorted = expenses.toSorted((a, b) => b.amountEur - a.amountEur)
+
+    return [
+        {
+            ...meta,
+            totalEur: sorted.reduce((sum, expense) => sum + expense.amountEur, 0),
+            expenses: sorted,
+        },
+    ]
+}
+
 /**
- * Expenses grouped by category in the fixed category order, biggest expense first inside
- * each group. Categories without expenses are left out.
+ * Expenses grouped by category in the order of `categories`, biggest expense first inside
+ * each group. Categories without expenses are left out. Expenses whose category no longer
+ * exists go to an "Uncategorized" group at the end.
  *
  * @param expenses - The user's monthly expenses.
+ * @param categories - The user's categories.
  */
-export function groupExpensesByCategory(expenses: Expense[]): ExpenseGroup[] {
-    return EXPENSE_CATEGORY_ORDER.flatMap((category) => {
-        const inCategory = expenses
-            .filter((expense) => expense.category === category)
-            .toSorted((a, b) => b.amountEur - a.amountEur)
+export function groupExpensesByCategory(
+    expenses: Expense[],
+    categories: Category[]
+): ExpenseGroup[] {
+    const known = new Set(categories.map(({ id }) => id))
 
-        if (inCategory.length === 0) return []
+    const groups = categories.flatMap((category) => {
+        const { chartColor, swatchClassName } = CATEGORY_COLOR_META[category.color]
 
-        return [
-            {
-                category,
-                totalEur: inCategory.reduce((sum, expense) => sum + expense.amountEur, 0),
-                expenses: inCategory,
-            },
-        ]
+        return toGroup(
+            { categoryId: category.id, label: category.name, color: chartColor, swatchClassName },
+            expenses.filter((expense) => expense.categoryId === category.id)
+        )
     })
+
+    const uncategorized = toGroup(
+        {
+            categoryId: null,
+            label: UNCATEGORIZED_LABEL,
+            color: UNCATEGORIZED_COLOR_META.chartColor,
+            swatchClassName: UNCATEGORIZED_COLOR_META.swatchClassName,
+        },
+        expenses.filter((expense) => !known.has(expense.categoryId))
+    )
+
+    return [...groups, ...uncategorized]
 }
 
 export function getBudgetTotals(income: Income, expenses: Expense[]): BudgetTotals {
@@ -90,8 +127,13 @@ export function getBudgetTotals(income: Income, expenses: Expense[]): BudgetTota
  *
  * @param income - Monthly net salary and meal allowance.
  * @param expenses - The user's monthly expenses.
+ * @param categories - The user's categories.
  */
-export function buildExpensesSankey(income: Income, expenses: Expense[]): ExpensesSankey {
+export function buildExpensesSankey(
+    income: Income,
+    expenses: Expense[],
+    categories: Category[]
+): ExpensesSankey {
     const totals = getBudgetTotals(income, expenses)
     const nodes: SankeyNodeMeta[] = []
     const links: SankeyLinkMeta[] = []
@@ -131,33 +173,32 @@ export function buildExpensesSankey(income: Income, expenses: Expense[]): Expens
 
     let leafCount = 0
 
-    for (const group of groupExpensesByCategory(expenses)) {
-        const meta = EXPENSE_CATEGORY_META[group.category]
+    for (const group of groupExpensesByCategory(expenses, categories)) {
         const categoryIndex = addNode({
-            name: meta.label,
+            name: group.label,
             valueEur: group.totalEur,
-            color: meta.color,
+            color: group.color,
             isSource: false,
         })
         links.push({
             source: incomeIndex,
             target: categoryIndex,
             value: group.totalEur,
-            color: meta.color,
+            color: group.color,
         })
 
         for (const expense of group.expenses) {
             const expenseIndex = addNode({
                 name: expense.name,
                 valueEur: expense.amountEur,
-                color: meta.color,
+                color: group.color,
                 isSource: false,
             })
             links.push({
                 source: categoryIndex,
                 target: expenseIndex,
                 value: expense.amountEur,
-                color: meta.color,
+                color: group.color,
             })
             leafCount++
         }
@@ -194,10 +235,7 @@ export function buildExpensesSankey(income: Income, expenses: Expense[]): Expens
  */
 export function getSankeySummary(totals: BudgetTotals, groups: ExpenseGroup[]): string {
     const categories = groups
-        .map(
-            (group) =>
-                `${EXPENSE_CATEGORY_META[group.category].label} ${Math.round(group.totalEur)} €`
-        )
+        .map((group) => `${group.label} ${Math.round(group.totalEur)} €`)
         .join(', ')
     const balance =
         totals.leftoverEur >= 0

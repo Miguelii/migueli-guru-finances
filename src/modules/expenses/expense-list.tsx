@@ -9,7 +9,6 @@ import { trpcClient } from '@/lib/trpc'
 import { cn } from '@/lib/utils'
 import { Currency } from '@/types/core/Currency'
 import type { Expense } from '@/types/Expense'
-import { EXPENSE_CATEGORY_META } from '@/modules/expenses/expenses.constants'
 import type { ExpenseGroup } from '@/modules/expenses/expenses.helpers'
 
 type Props = {
@@ -44,7 +43,7 @@ export function ExpenseList({ groups, hidePrices }: Props) {
                                 addExpense.mutate({
                                     name: expense.name,
                                     amountEur: expense.amountEur,
-                                    category: expense.category,
+                                    categoryId: expense.categoryId,
                                 }),
                         },
                     })
@@ -56,24 +55,24 @@ export function ExpenseList({ groups, hidePrices }: Props) {
     return (
         <div className="flex flex-col gap-5">
             {groups.map((group) => {
-                const meta = EXPENSE_CATEGORY_META[group.category]
+                const groupKey = group.categoryId ?? 'uncategorized'
 
                 return (
                     <section
-                        key={group.category}
-                        aria-labelledby={`expenses-${group.category}`}
+                        key={groupKey}
+                        aria-labelledby={`expenses-${groupKey}`}
                         className="flex flex-col"
                     >
                         <header className="flex items-center justify-between gap-3 border-b pb-2">
                             <h3
-                                id={`expenses-${group.category}`}
+                                id={`expenses-${groupKey}`}
                                 className="flex items-center gap-2 text-xs font-semibold tracking-wide uppercase"
                             >
                                 <span
                                     aria-hidden="true"
-                                    className={cn('size-2.5 rounded-full', meta.swatchClassName)}
+                                    className={cn('size-2.5 rounded-full', group.swatchClassName)}
                                 />
-                                {meta.label}
+                                {group.label}
                             </h3>
                             <span
                                 className={cn(

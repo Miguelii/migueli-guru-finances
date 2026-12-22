@@ -2,6 +2,7 @@ import 'server-only'
 
 import { ServerEnv } from '@/env/server'
 import { ClientEnv } from '@/env/client'
+import { BankPurpose } from '@/types/BankConnection'
 
 export type EnableBankingConfig = {
     appId: string
@@ -42,17 +43,32 @@ export function toPrivateKeyPem(rawKey: string): string {
     return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----\n`
 }
 
+function getAspsp(purpose: BankPurpose) {
+    if (purpose === BankPurpose.Checking) {
+        return {
+            aspspName: ServerEnv.ENABLE_BANKING_CHECKING_ASPSP_NAME,
+            aspspCountry: ServerEnv.ENABLE_BANKING_CHECKING_ASPSP_COUNTRY,
+        }
+    }
+
+    return {
+        aspspName: ServerEnv.ENABLE_BANKING_ASPSP_NAME,
+        aspspCountry: ServerEnv.ENABLE_BANKING_ASPSP_COUNTRY,
+    }
+}
+
 /**
  * Reads the Enable Banking settings from the environment. Returns `null` while any of
- * them is missing, which keeps the whole bank feature disabled.
+ * them is missing, which keeps that purpose's bank feature disabled. Both accounts share the
+ * app credentials, only the bank (ASPSP) differs.
+ *
+ * @param purpose - Which account the settings are for (default: the emergency fund account)
  */
-export function getEnableBankingConfig(): EnableBankingConfig | null {
-    const {
-        ENABLE_BANKING_APP_ID: appId,
-        ENABLE_BANKING_PRIVATE_KEY: rawPrivateKey,
-        ENABLE_BANKING_ASPSP_NAME: aspspName,
-        ENABLE_BANKING_ASPSP_COUNTRY: aspspCountry,
-    } = ServerEnv
+export function getEnableBankingConfig(
+    purpose: BankPurpose = BankPurpose.EmergencyFund
+): EnableBankingConfig | null {
+    const { ENABLE_BANKING_APP_ID: appId, ENABLE_BANKING_PRIVATE_KEY: rawPrivateKey } = ServerEnv
+    const { aspspName, aspspCountry } = getAspsp(purpose)
 
     const { NEXT_PUBLIC_VERCEL_URL: appUrl } = ClientEnv
 

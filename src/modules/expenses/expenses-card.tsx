@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/card'
 import { SETTINGS_ROUTE_PATH } from '@/lib/constants'
 import type { Expense } from '@/types/Expense'
+import type { Category } from '@/types/Money'
 import { LazyAddExpenseDrawer } from '@/modules/expenses/expenses-card.lazy'
 import { ExpenseList } from '@/modules/expenses/expense-list'
 import { ExpensesSankey } from '@/modules/expenses/expenses-sankey'
@@ -30,16 +31,23 @@ type Props = {
     netSalaryEur: number | null
     mealAllowanceEur: number
     expenses: Expense[]
+    categories: Category[]
     hidePrices: boolean
 }
 
-export function ExpensesCard({ netSalaryEur, mealAllowanceEur, expenses, hidePrices }: Props) {
+export function ExpensesCard({
+    netSalaryEur,
+    mealAllowanceEur,
+    expenses,
+    categories,
+    hidePrices,
+}: Props) {
     const [isDrawerOpen, setIsDrawerOpen] = useState(false)
     const hasOpenedDrawer = useHasOpened(isDrawerOpen)
 
     const income = { netSalaryEur: netSalaryEur ?? 0, mealAllowanceEur }
     const totals = getBudgetTotals(income, expenses)
-    const groups = groupExpensesByCategory(expenses)
+    const groups = groupExpensesByCategory(expenses, categories)
     const hasIncome = totals.incomeEur > 0
     const hasExpenses = expenses.length > 0
 
@@ -78,7 +86,7 @@ export function ExpensesCard({ netSalaryEur, mealAllowanceEur, expenses, hidePri
 
                     {hasIncome || hasExpenses ? (
                         <ExpensesSankey
-                            sankey={buildExpensesSankey(income, expenses)}
+                            sankey={buildExpensesSankey(income, expenses, categories)}
                             summary={getSankeySummary(totals, groups)}
                             hidePrices={hidePrices}
                         />
@@ -99,7 +107,11 @@ export function ExpensesCard({ netSalaryEur, mealAllowanceEur, expenses, hidePri
             </Card>
 
             {hasOpenedDrawer && (
-                <LazyAddExpenseDrawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen} />
+                <LazyAddExpenseDrawer
+                    open={isDrawerOpen}
+                    onOpenChange={setIsDrawerOpen}
+                    categories={categories}
+                />
             )}
         </>
     )

@@ -3,6 +3,8 @@ import { afterEach, describe, it, expect, vi } from 'vitest'
 import {
     createSession,
     getAccountBalances,
+    getAccountTransactions,
+    getBankSession,
 } from '@/_bff/modules/bank/providers/enable-banking.provider'
 import type { EnableBankingConfig } from '@/_bff/modules/bank/helpers/enable-banking-config.helper'
 
@@ -127,6 +129,70 @@ describe('createSession', () => {
         expect(fetchSpy).toHaveBeenCalledWith(
             'https://api.enablebanking.com/sessions',
             expect.objectContaining({ method: 'POST', body: JSON.stringify({ code: 'auth-code' }) })
+        )
+    })
+})
+
+describe('getAccountTransactions', () => {
+    const booked = (reference: string) => ({
+        entry_reference: reference,
+        transaction_amount: { amount: '1.00', currency: 'EUR' },
+        credit_debit_indicator: 'DBIT',
+        status: 'BOOK',
+        booking_date: '2026-10-02',
+    })
+
+    const mockPages = (...pages: MockJsonValue[]) => {
+        const queue = [...pages]
+
+        return vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
+            const next = queue.shift() ?? { transactions: [] }
+            return Promise.resolve(new Response(JSON.stringify(next), { status: 200 }))
+        })
+    }
+
+    it('should follow the continuation key and send date_from', async () => {
+        const fetchSpy = mockPages(
+            { transactions: [booked('a')], continuation_key: 'k1' },
+            { transactions: [booked('b')] }
+        )
+
+        const result = await run(getAccountTransactions(config, 'acc/1', '2026-10-01'))
+
+        expect(Result.getOrThrow(result).map(({ entry_reference }) => entry_reference)).toEqual([
+            'a',
+            'b',
+        ])
+        expect(fetchSpy).toHaveBeenCalledTimes(2)
+        expect(fetchSpy.mock.calls[0]?.[0]).toBe(
+            'https://api.enablebanking.com/accounts/acc%2F1/transactions?date_from=2026-10-01'
+        )
+        expect(String(fetchSpy.mock.calls[1]?.[0])).toContain('continuation_key=k1')
+    })
+
+    it('should fail with a rate limit error on 429 without retrying', async () => {
+        const fetchSpy = mockFetch(429, { code: 429, error: 'ASPSP_RATE_LIMIT_EXCEEDED' })
+
+        const result = await run(getAccountTransactions(config, 'acc', '2026-10-01'))
+
+        expect(Result.isFailure(result) && result.failure._tag).toBe('EnableBankingRateLimitError')
+        expect(fetchSpy).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe('getBankSession', () => {
+    it('should GET the session and return the accounts stored in it', async () => {
+        const fetchSpy = mockFetch(200, {
+            accounts: ['account-1'],
+            accounts_data: [{ uid: 'account-1', identification_hash: 'hash' }],
+        })
+
+        const result = await run(getBankSession(config, 'session 1'))
+
+        expect(Result.getOrThrow(result)).toEqual({ accounts_data: [{ uid: 'account-1' }] })
+        expect(fetchSpy).toHaveBeenCalledWith(
+            'https://api.enablebanking.com/sessions/session%201',
+            expect.objectContaining({ method: 'GET' })
         )
     })
 })
