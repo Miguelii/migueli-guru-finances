@@ -1,32 +1,10 @@
-import type { Metadata } from 'next'
-import { createCaller } from '@/_bff/trpc/caller'
-import { searchParamsCache } from '@/lib/core/searchParams'
-import { EmergencyFundCard } from '@/modules/emergency-fund/emergency-fund-card'
-
-export const metadata: Metadata = {
-    title: 'Emergency Fund | Migueli Guru Finances',
-}
+import { redirect } from 'next/navigation'
+import { MONEY_EMERGENCY_FUND_ROUTE_PATH } from '@/lib/constants'
+import { toRedirectHref } from '@/lib/money/redirect-href'
 
 type Props = PageProps<'/portfolio/emergency-fund'>
 
-export default async function EmergencyFundPage(props: Props) {
-    const trpc = await createCaller()
-
-    const [bankBalance, settings, searchParams] = await Promise.all([
-        trpc.bank.get(),
-        trpc.settings.get(),
-        searchParamsCache.parse(props.searchParams),
-    ])
-
-    const hidePrices = searchParams.hide_prices
-
-    return (
-        <main className="flex flex-col gap-6 mb-24 min-w-0" id="main">
-            <EmergencyFundCard
-                summary={bankBalance}
-                hidePrices={hidePrices}
-                goal={settings.emergencyFundGoalEur}
-            />
-        </main>
-    )
+// The page moved to a tab of the Money page
+export default async function EmergencyFundRedirectPage(props: Props) {
+    redirect(toRedirectHref(MONEY_EMERGENCY_FUND_ROUTE_PATH, await props.searchParams))
 }

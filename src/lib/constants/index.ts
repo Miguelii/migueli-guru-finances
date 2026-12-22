@@ -20,10 +20,6 @@ export const PLANNING_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/planning` as const
 
 export const PAYSLIPS_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/payslips` as const
 
-export const EXPENSES_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/expenses` as const
-
-export const EMERGENCY_FUND_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/emergency-fund` as const
-
 export const MONEY_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/money` as const
 
 export const MONEY_OVERVIEW_ROUTE_PATH = `${MONEY_ROUTE_PATH}/overview` as const

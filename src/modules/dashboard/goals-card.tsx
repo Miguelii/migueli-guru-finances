@@ -2,7 +2,7 @@ import { LifeBuoyIcon } from 'lucide-react'
 import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import { getGoalProgress } from '@/components/goal-progress/goal-progress.helpers'
-import { EMERGENCY_FUND_ROUTE_PATH, SETTINGS_ROUTE_PATH } from '@/lib/constants'
+import { MONEY_EMERGENCY_FUND_ROUTE_PATH, SETTINGS_ROUTE_PATH } from '@/lib/constants'
 import { formatCurrency } from '@/lib/portfolio/formaters'
 import { cn } from '@/lib/utils'
 import type { BankBalanceSummary } from '@/types/BankConnection'
@@ -29,7 +29,7 @@ export function GoalsCard({ bankBalance, goal, hidePrices }: Props) {
             <DashboardCardHeader
                 id="goals-title"
                 title="Goals"
-                href={EMERGENCY_FUND_ROUTE_PATH}
+                href={MONEY_EMERGENCY_FUND_ROUTE_PATH}
                 linkLabel="View"
             />
             <div className="flex items-start gap-3">

@@ -1,7 +1,7 @@
 import { LifeBuoyIcon, ReceiptTextIcon } from 'lucide-react'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { EMERGENCY_FUND_ROUTE_PATH, POSITIONS_ROUTE_PATH } from '@/lib/constants'
+import { MONEY_EMERGENCY_FUND_ROUTE_PATH, POSITIONS_ROUTE_PATH } from '@/lib/constants'
 import { DashboardCardHeader } from '@/modules/dashboard/dashboard-card-header'
 import {
     MOVER_GROUPS,
@@ -19,7 +19,7 @@ export function DashboardHighlightsSkeleton() {
                 <DashboardCardHeader
                     id="goals-title"
                     title="Goals"
-                    href={EMERGENCY_FUND_ROUTE_PATH}
+                    href={MONEY_EMERGENCY_FUND_ROUTE_PATH}
                     linkLabel="View"
                 />
                 <div className="flex items-start gap-3">

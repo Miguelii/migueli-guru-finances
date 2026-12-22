@@ -15,3 +15,10 @@ describe('getPageTitle', () => {
         expect(getPageTitle('/portfolio/unknown')).toBeNull()
     })
 })
+
+describe('getPageTitle for the money tabs', () => {
+    it('titles every tab of the money page "Money"', () => {
+        expect(getPageTitle('/portfolio/money/overview')).toBe('Money')
+        expect(getPageTitle('/portfolio/money/emergency-fund')).toBe('Money')
+    })
+})

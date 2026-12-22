@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getNavCounts } from '@/components/app-sidebar/app-sidebar.helpers'
+import { getNavCounts, isNavItemActive } from '@/components/app-sidebar/app-sidebar.helpers'
 import { makeHolding } from '@/tests/fixtures/holding'
 import { Ticker } from '@/types/core/Ticker'
 
@@ -25,5 +25,23 @@ describe('getNavCounts', () => {
             transactions: 3,
             watchlist: 2,
         })
+    })
+})
+
+describe('isNavItemActive', () => {
+    it('matches the exact url', () => {
+        expect(isNavItemActive('/portfolio/positions', '/portfolio/positions')).toBe(true)
+    })
+
+    it('matches a page nested under the item', () => {
+        expect(isNavItemActive('/portfolio/money', '/portfolio/money/movements')).toBe(true)
+    })
+
+    it('never keeps the dashboard active on other pages', () => {
+        expect(isNavItemActive('/portfolio', '/portfolio/money')).toBe(false)
+    })
+
+    it('does not match a path that only shares a prefix', () => {
+        expect(isNavItemActive('/portfolio/news', '/portfolio/news-archive')).toBe(false)
     })
 })

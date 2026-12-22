@@ -1,4 +1,5 @@
 import { DEV_NAV_GROUP, NAV_GROUPS } from '@/components/app-sidebar/app-sidebar.constants'
+import { isNavItemActive } from '@/components/app-sidebar/app-sidebar.helpers'
 import { PRIVATE_ROUTE_PATH } from '@/lib/constants'
 
 /**
@@ -12,7 +13,7 @@ export function getPageTitle(pathname: string): string | null {
 
     const item = [...NAV_GROUPS, DEV_NAV_GROUP]
         .flatMap((group) => group.items)
-        .find((navItem) => navItem.url === pathname)
+        .find((navItem) => isNavItemActive(navItem.url, pathname))
 
     return item?.title ?? null
 }
