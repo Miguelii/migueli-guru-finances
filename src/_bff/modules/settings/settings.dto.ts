@@ -1,4 +1,3 @@
-import { ExpenseCategory } from '@/types/Expense'
 import { z } from 'zod'
 
 export const updateSettingsSchema = z.object({
@@ -9,7 +8,7 @@ export const updateSettingsSchema = z.object({
 export const addExpenseSchema = z.object({
     name: z.string().trim().min(1).max(40),
     amountEur: z.number().positive().max(1_000_000),
-    category: z.enum(ExpenseCategory),
+    categoryId: z.uuid(),
 })
 
 // Shape of each item stored in the `monthly_expenses` JSON column

@@ -12,6 +12,7 @@ export const ADD_EXPENSE_PROTECTED_CONTROLLER = protectedProcedure
                 Match.tag('CreateSbClientError', () => 'INTERNAL_SERVER_ERROR' as const),
                 Match.tag('SbQueryError', () => 'INTERNAL_SERVER_ERROR' as const),
                 Match.tag('ExpenseLimitReachedError', () => 'BAD_REQUEST' as const),
+                Match.tag('ExpenseCategoryInvalidError', () => 'BAD_REQUEST' as const),
                 Match.exhaustive
             )
         )

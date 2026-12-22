@@ -19,13 +19,13 @@ import {
 } from '@/components/ui/select'
 import { trpcClient } from '@/lib/trpc'
 import { cn, parseDecimalInput } from '@/lib/utils'
-import { EXPENSE_CATEGORY_META } from '@/modules/expenses/expenses.constants'
+import type { Category } from '@/types/Money'
 import {
-    CATEGORY_ITEMS,
     EMPTY_EXPENSE_VALUES,
     EXPENSE_NAME_MAX_LENGTH,
 } from '@/modules/expenses/add-expense-drawer/add-expense-drawer.constants'
 import {
+    toCategoryItems,
     toExpensePayload,
     type ExpenseFormValues,
 } from '@/modules/expenses/add-expense-drawer/add-expense-drawer.helpers'
@@ -33,15 +33,19 @@ import {
 type Props = {
     open: boolean
     onOpenChange: (open: boolean) => void
+    categories: Category[]
 }
 
-export function AddExpenseDrawer({ open, onOpenChange }: Props) {
+export function AddExpenseDrawer({ open, onOpenChange, categories }: Props) {
     const router = useRouter()
     const form = useForm<ExpenseFormValues>({ defaultValues: EMPTY_EXPENSE_VALUES })
 
+    const categoryItems = toCategoryItems(categories)
+    const defaultCategoryId = categoryItems[0]?.value ?? ''
+
     useEffect(() => {
-        if (open) form.reset(EMPTY_EXPENSE_VALUES)
-    }, [open, form])
+        if (open) form.reset({ ...EMPTY_EXPENSE_VALUES, categoryId: defaultCategoryId })
+    }, [open, form, defaultCategoryId])
 
     const addExpense = trpcClient.settings.addExpense.useMutation({
         onSuccess: () => {
@@ -113,7 +117,7 @@ export function AddExpenseDrawer({ open, onOpenChange }: Props) {
                         />
 
                         <Controller
-                            name="category"
+                            name="categoryId"
                             control={form.control}
                             render={({ field }) => (
                                 <Field>
@@ -123,7 +127,7 @@ export function AddExpenseDrawer({ open, onOpenChange }: Props) {
                                         onValueChange={(value) => {
                                             if (value) field.onChange(value)
                                         }}
-                                        items={CATEGORY_ITEMS}
+                                        items={categoryItems}
                                     >
                                         <SelectTrigger
                                             id={field.name}
@@ -132,15 +136,14 @@ export function AddExpenseDrawer({ open, onOpenChange }: Props) {
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {CATEGORY_ITEMS.map((item) => (
+                                            {categoryItems.map((item) => (
                                                 <SelectItem key={item.value} value={item.value}>
                                                     <span className="flex items-center gap-2">
                                                         <span
                                                             aria-hidden="true"
                                                             className={cn(
                                                                 'size-2.5 rounded-full',
-                                                                EXPENSE_CATEGORY_META[item.value]
-                                                                    .swatchClassName
+                                                                item.swatchClassName
                                                             )}
                                                         />
                                                         {item.label}

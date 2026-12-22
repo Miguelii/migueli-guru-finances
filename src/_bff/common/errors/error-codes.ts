@@ -83,6 +83,7 @@ export enum ErrorCode {
     SETTINGS_UPDATE_QUERY = 'glchvv45',
     SETTINGS_EXPENSES_READ_QUERY = 'rmuxl0y5',
     SETTINGS_EXPENSES_WRITE_QUERY = '6n4dekj4',
+    SETTINGS_EXPENSE_CATEGORY_INVALID = 'r3hv8d2k',
 
     // Logs
     LOGS_DB_CLIENT = 'w5fk8r2c',

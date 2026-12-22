@@ -68,3 +68,13 @@ export function upsertUserExpenses(supabaseClient: SbClient, userId: string, exp
         updated_at: new Date().toISOString(),
     })
 }
+
+// Not cached: checked right before an expense is stored
+export function selectCategoryKind(supabaseClient: SbClient, userId: string, categoryId: string) {
+    return supabaseClient
+        .from(DBTables.EXPENSE_CATEGORIES)
+        .select('kind')
+        .eq('id', categoryId)
+        .eq('user_id', userId)
+        .maybeSingle<{ kind: string }>()
+}
