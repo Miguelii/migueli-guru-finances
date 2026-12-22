@@ -20,7 +20,8 @@ import {
 
 const authorizationResponseSchema = z.object({ url: z.string().min(1) })
 
-const sessionResponseSchema = z.object({
+// Loose: the fields we do not model stay on the result so the callback can log its shape
+const sessionResponseSchema = z.looseObject({
     session_id: z.string().min(1),
     accounts: z.array(
         z.object({ uid: z.string().min(1), cash_account_type: z.string().nullish() })
@@ -28,7 +29,8 @@ const sessionResponseSchema = z.object({
     access: z.object({ valid_until: z.string().min(1) }),
 })
 
-const getSessionResponseSchema = z.object({
+const getSessionResponseSchema = z.looseObject({
+    status: z.string(),
     accounts_data: z.array(z.object({ uid: z.string().min(1) })),
 })
 

@@ -181,15 +181,37 @@ describe('getAccountTransactions', () => {
 })
 
 describe('getBankSession', () => {
+    it('should keep the fields it does not model so they can be logged', async () => {
+        mockFetch(200, {
+            status: 'AUTHORIZED',
+            accounts: [],
+            accounts_data: [],
+            psu_type: 'personal',
+        })
+
+        const result = await run(getBankSession(config, 'session-1'))
+
+        expect(Object.keys(Result.getOrThrow(result)).toSorted()).toEqual([
+            'accounts',
+            'accounts_data',
+            'psu_type',
+            'status',
+        ])
+    })
+
     it('should GET the session and return the accounts stored in it', async () => {
         const fetchSpy = mockFetch(200, {
+            status: 'AUTHORIZED',
             accounts: ['account-1'],
             accounts_data: [{ uid: 'account-1', identification_hash: 'hash' }],
         })
 
         const result = await run(getBankSession(config, 'session 1'))
 
-        expect(Result.getOrThrow(result)).toEqual({ accounts_data: [{ uid: 'account-1' }] })
+        expect(Result.getOrThrow(result)).toMatchObject({
+            status: 'AUTHORIZED',
+            accounts_data: [{ uid: 'account-1' }],
+        })
         expect(fetchSpy).toHaveBeenCalledWith(
             'https://api.enablebanking.com/sessions/session%201',
             expect.objectContaining({ method: 'GET' })
