@@ -14,8 +14,7 @@ import {
 } from '@/lib/portfolio/portfolio-snapshots'
 import { TickerType } from '@/types/core/TickerType'
 import type { TickerData } from '@/types/Transaction'
-import { getCoinbasePriceHistory } from '@/_bff/modules/assets/providers/coinbase.provider'
-import { getFinancePriceHistory } from '@/_bff/modules/assets/providers/yahoo.provider'
+import { PRICE_HISTORY_FETCHERS } from '@/_bff/modules/assets/providers/price-history.provider'
 import {
     PRICE_HISTORY_CONCURRENCY,
     PRICE_HISTORY_RETRY_POLICY,
@@ -36,14 +35,6 @@ type RebuildResult = {
     missingHistory: string[]
 }
 
-const historyFetchers: Record<
-    TickerData['service'],
-    (tick: TickerData, from: string, to: string) => Effect.Effect<Map<string, number>, Error>
-> = {
-    coinbase: getCoinbasePriceHistory,
-    yahoo: getFinancePriceHistory,
-}
-
 /**
  * Fetches the daily closes of several assets (bounded concurrency, each with retries).
  * An asset whose history fails after all retries is logged and left out, so the
@@ -57,7 +48,7 @@ function fetchPriceHistory(ticks: TickerData[], from: string, to: string) {
     return Effect.forEach(
         ticks,
         (tick) =>
-            historyFetchers[tick.service](tick, from, to).pipe(
+            PRICE_HISTORY_FETCHERS[tick.service](tick, from, to).pipe(
                 Effect.retry(PRICE_HISTORY_RETRY_POLICY),
                 Effect.catch((error) => {
                     Logger({
@@ -152,7 +143,7 @@ export const rebuildPortfolioSnapshots = Effect.fn('rebuildPortfolioSnapshots')(
         const historyTickers = tickers.filter(
             (tick) =>
                 (heldTickers.has(tick.ticker) || tick.type === TickerType.Cambio) &&
-                tick.service in historyFetchers
+                tick.service in PRICE_HISTORY_FETCHERS
         )
 
         const priceHistory = yield* fetchPriceHistory(historyTickers, firstDay, yesterday)

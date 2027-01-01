@@ -197,6 +197,13 @@ Shared backend infra: `src/_bff/common/db/` (Supabase clients, table/bucket name
 - **Staking**: the Staking card (dashboard side column, under Top movers) estimates yearly rewards from a fixed APY per asset (`STAKING_APY` in `src/modules/staking/staking-card.constants.ts`) on the whole position (`current_value_eur * apy`, no compounding). Change a rate or add an asset there
 - Formatters use `Intl` / `toLocale*String` with the `pt-PT` locale, not date-fns
 
+## Year review (`/portfolio/year-review`)
+
+- The page is called "SpotifyIshWrapp" in the sidebar and the title, but it is a regular dashboard page (module `src/modules/year-review/`): one year at a time from `FIRST_YEAR` (2025, in `src/lib/constants/transactions.ts` with `MONTH_LABELS`) to the current one ("so far", with current prices). Investments only
+- Calculations are pure functions in `src/lib/portfolio/year-review.ts` and `year-end-valuation.ts`. Result of a product in a year = what its sales realized plus how much its unrealized gain moved between the two year ends, so money put in never counts as profit. Its percentage (`resultPct`) divides that by the value at the start of the year plus the purchases of the year (`null` with only free rewards). The results of all years add up to realized plus unrealized on the dashboard, except for gains made before `FIRST_YEAR` and for assets removed from the Watchlist (the dashboard values them at 0, this page at the last trade price). Never filter transactions by year before FIFO, and read the year from the `buy_date` string, never from a `Date`
+- **Year-end prices**: `assets.getYearEndPrices` (input from `getYearEndPriceRequests`) reads the last close on or before 31 December from Coinbase / Yahoo and caches it per product and year. USDC products use their USD pair (Coinbase has no history for most USDC pairs). A missing price is logged and never cached
+- The server sends the transactions and the browser asks for the prices (`useYearReviews`), so the page opens at once: only the amounts that depend on them (`SignedAmount` with `isLoading`) show a skeleton. React Query keeps them in memory until a full reload (`staleTime` and `gcTime` infinite), so coming back to the page or changing year never asks again. If one is missing, the page uses the last trade price (or the current price / FX rate) with an "Estimated" badge, offers "Try again" and asks again on the next visit
+
 ## Money pages (route group `(money)`)
 
 - One route per tab under the route group `src/app/portfolio/(money)/` (`overview`, `movements`, `expenses`, `emergency-fund`, `categories`). The group name is only for organization and does not appear in the URL, so every tab lives at `/portfolio/<tab>`; the group layout renders `MoneyTabs` (`src/modules/money/money-tabs/`, tab links keep only `hide_prices` and `money_month`). The sidebar has a single "Money" item (Overview) that stays active on every tab through `alsoActiveOn` (`isNavItemActive`)
@@ -297,6 +304,7 @@ Rules:
 - News page (`src/modules/news/`): `news_asset` is a client-only filter shared by the feed and the calendar
 - Money page (`src/modules/money/`): `money_month` (`YYYY-MM`, no module-level default, pages fall back to `currentMonthKey()`) is a server param read by Overview and Movements through the `MonthPicker`; `money_movement_id` (movement drawer), `movements_category`, `movements_direction` and `movements_search` are client-only filters
 - Payslips page (`src/modules/payslips/`): `payslips_year` is a client-only filter (defaults to the newest year with payslips). The table always shows the 12 months; a duplicate month fails with `PayslipMonthTakenError` (`CONFLICT`), shown inline on the Month field
+- Year review page (`src/modules/year-review/`): `wrapp_year` is a client-only filter (defaults to the newest year with transactions, also when the year in the URL does not exist)
 
 ## Security and bot protection
 

@@ -1,9 +1,7 @@
 'use client'
 
 import { parseAsInteger, useQueryState } from 'nuqs'
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import { AssetLogo } from '@/components/ui/asset-logo'
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import {
     Select,
     SelectContent,
@@ -19,17 +17,9 @@ import { Currency } from '@/types/core/Currency'
 import type { CambioRates, TickerData, Transaction } from '@/types/Transaction'
 import type { Ticker } from '@/types/core/Ticker'
 import { PortfolioCard } from '@/modules/portfolio-card/portfolio-card'
-import {
-    FIRST_YEAR,
-    MONTH_LABELS,
-} from '@/modules/monthly-purchases/monthly-purchases-card.constants'
-import { MonthlyPurchasesAxisTick } from '@/modules/monthly-purchases/monthly-purchases-axis-tick'
-import {
-    buildChartConfig,
-    buildChartData,
-    buildChartSeries,
-    buildYears,
-} from '@/modules/monthly-purchases/monthly-purchases-card.helpers'
+import { FIRST_YEAR, MONTH_LABELS } from '@/lib/constants/transactions'
+import { buildYears } from '@/modules/monthly-purchases/monthly-purchases-card.helpers'
+import { MonthlyPurchasesChart } from '@/modules/monthly-purchases/monthly-purchases-chart'
 
 type Props = {
     transactions: Transaction[]
@@ -61,8 +51,6 @@ export function MonthlyPurchasesCard({ transactions, tickerData, rates, hidePric
 
     const tickerMap = new Map<Ticker, TickerData>(tickerData.map((td) => [td.ticker, td]))
     const purchases = aggregateMonthlyPurchasesEur(transactions, tickerData, rates, selectedYear)
-    const series = buildChartSeries(purchases, tickerMap)
-    const chartData = buildChartData(purchases, series)
     const blurClass = { 'blur-sm select-none': hidePrices }
 
     return (
@@ -128,54 +116,12 @@ export function MonthlyPurchasesCard({ transactions, tickerData, rates, hidePric
                         </Kpi>
                     </dl>
 
-                    <figure>
-                        <figcaption className="sr-only">
-                            Purchases per month in {selectedYear}, stacked by asset, with each
-                            monthly total in euros shown below the month
-                        </figcaption>
-                        <ChartContainer
-                            config={buildChartConfig(series)}
-                            className="aspect-auto h-56 w-full"
-                        >
-                            <BarChart
-                                data={chartData}
-                                margin={{ top: 4, right: 0, left: 0, bottom: 0 }}
-                            >
-                                <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                                <XAxis
-                                    dataKey="label"
-                                    tickLine={false}
-                                    axisLine={false}
-                                    tickMargin={8}
-                                    height={34}
-                                    interval={0}
-                                    tick={
-                                        <MonthlyPurchasesAxisTick
-                                            monthlyTotals={chartData.map((point) => point.totalEur)}
-                                            hidePrices={hidePrices}
-                                        />
-                                    }
-                                />
-                                <YAxis hide />
-                                {!hidePrices && (
-                                    <ChartTooltip
-                                        cursor={{ fill: 'var(--color-muted)', opacity: 0.5 }}
-                                        content={<ChartTooltipContent />}
-                                    />
-                                )}
-                                {series.map(({ key, color }) => (
-                                    <Bar
-                                        key={key}
-                                        dataKey={key}
-                                        name={key}
-                                        stackId="purchases"
-                                        fill={color}
-                                        isAnimationActive={false}
-                                    />
-                                ))}
-                            </BarChart>
-                        </ChartContainer>
-                    </figure>
+                    <MonthlyPurchasesChart
+                        purchases={purchases}
+                        tickerMap={tickerMap}
+                        year={selectedYear}
+                        hidePrices={hidePrices}
+                    />
 
                     <ul className="flex flex-col divide-y border-t">
                         {purchases.assets.map((asset) => {

@@ -1,4 +1,7 @@
-import { GET_ASSETS_CACHE_KEY } from '@/_bff/modules/assets/assets.constants'
+import {
+    GET_ASSETS_CACHE_KEY,
+    GET_YEAR_END_PRICE_CACHE_KEY,
+} from '@/_bff/modules/assets/assets.constants'
 import { GET_BANK_CONNECTION_CACHE_KEY } from '@/_bff/modules/bank/bank.constants'
 import {
     GET_ASSET_EVENTS_CACHE_KEY,
@@ -17,6 +20,7 @@ import { GET_ALL_TRANSACTIONS_CACHE_KEY } from '@/_bff/modules/transactions/tran
 // Every `unstable_cache` key: each one is also the global tag of its cached entries
 export const CACHE_KEYS = [
     GET_ASSETS_CACHE_KEY,
+    GET_YEAR_END_PRICE_CACHE_KEY,
     GET_ALL_TRANSACTIONS_CACHE_KEY,
     GET_BANK_CONNECTION_CACHE_KEY,
     GET_PORTFOLIO_SNAPSHOTS_CACHE_KEY,
@@ -33,6 +37,8 @@ export type CacheKey = (typeof CACHE_KEYS)[number]
 
 export const CACHE_KEY_DESCRIPTION: Record<CacheKey, string> = {
     [GET_ASSETS_CACHE_KEY]: 'Assets and current prices (data table, shared by all users)',
+    [GET_YEAR_END_PRICE_CACHE_KEY]:
+        'Closing price of each asset on 31 December (Coinbase, Yahoo Finance)',
     [GET_ALL_TRANSACTIONS_CACHE_KEY]: 'Transactions of every user (transactions table)',
     [GET_BANK_CONNECTION_CACHE_KEY]: 'Bank connection and synced balance (bank_connections table)',
     [GET_PORTFOLIO_SNAPSHOTS_CACHE_KEY]:

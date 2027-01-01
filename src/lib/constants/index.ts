@@ -14,6 +14,8 @@ export const PRIVATE_ROUTE_PATH = '/portfolio' as const
 
 export const TRANSACTIONS_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/transactions` as const
 
+export const YEAR_REVIEW_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/year-review` as const
+
 export const POSITIONS_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/positions` as const
 
 export const PLANNING_ROUTE_PATH = `${PRIVATE_ROUTE_PATH}/planning` as const
