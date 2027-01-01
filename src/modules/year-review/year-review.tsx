@@ -2,6 +2,8 @@
 
 import { useQueryState } from 'nuqs'
 import { paramsUrlKeys, wrappYearParser } from '@/lib/core/searchParams'
+import { MissingPricesNotice } from '@/modules/year-review/missing-prices-notice'
+import { useYearReviews } from '@/modules/year-review/use-year-reviews'
 import { YearComparisonCard } from '@/modules/year-review/year-comparison-card'
 import { YearInvestedCard } from '@/modules/year-review/year-invested-card'
 import { YearPicker } from '@/modules/year-review/year-picker'
@@ -10,17 +12,24 @@ import { YearReviewKpis } from '@/modules/year-review/year-review-kpis'
 import { resolveReview } from '@/modules/year-review/year-review.helpers'
 import { YearSalesCard } from '@/modules/year-review/year-sales-card'
 import type { Ticker } from '@/types/core/Ticker'
-import type { TickerData } from '@/types/Transaction'
-import type { YearReview as YearReviewData } from '@/types/YearReview'
+import type { CambioRates, TickerData, Transaction } from '@/types/Transaction'
 
 type Props = {
-    // One review per year, newest first
-    reviews: YearReviewData[]
+    transactions: Transaction[]
     tickerData: TickerData[]
+    rates: CambioRates
+    // Current day, `YYYY-MM-DD`: comes from the server so both renders agree on it
+    today: string
     hidePrices: boolean
 }
 
-export function YearReview({ reviews, tickerData, hidePrices }: Props) {
+export function YearReview({ transactions, tickerData, rates, today, hidePrices }: Props) {
+    const { reviews, isLoadingPrices, hasMissingPrices, retryPrices } = useYearReviews({
+        transactions,
+        tickerData,
+        rates,
+        today,
+    })
     // Every year is already here: changing it never goes back to the server
     const [requestedYear, setYear] = useQueryState(
         paramsUrlKeys.wrapp_year!,
@@ -34,13 +43,24 @@ export function YearReview({ reviews, tickerData, hidePrices }: Props) {
     return (
         <>
             <YearPicker reviews={reviews} year={review.year} onYearChange={openYear} />
-            <YearReviewKpis review={review} hidePrices={hidePrices} />
-            <YearProductsCard review={review} tickerMap={tickerMap} hidePrices={hidePrices} />
+            {hasMissingPrices && <MissingPricesNotice onRetry={retryPrices} />}
+            <YearReviewKpis
+                review={review}
+                isLoadingPrices={isLoadingPrices}
+                hidePrices={hidePrices}
+            />
+            <YearProductsCard
+                review={review}
+                tickerMap={tickerMap}
+                isLoadingPrices={isLoadingPrices}
+                hidePrices={hidePrices}
+            />
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
                 <YearInvestedCard review={review} tickerMap={tickerMap} hidePrices={hidePrices} />
                 <YearComparisonCard
                     reviews={reviews}
                     year={review.year}
+                    isLoadingPrices={isLoadingPrices}
                     hidePrices={hidePrices}
                     onYearChange={openYear}
                 />

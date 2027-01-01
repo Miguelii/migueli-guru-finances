@@ -22,10 +22,11 @@ import type { YearReview } from '@/types/YearReview'
 type Props = {
     review: YearReview
     tickerMap: Map<Ticker, TickerData>
+    isLoadingPrices: boolean
     hidePrices: boolean
 }
 
-export function YearProductsCard({ review, tickerMap, hidePrices }: Props) {
+export function YearProductsCard({ review, tickerMap, isLoadingPrices, hidePrices }: Props) {
     const { year, products } = review
     const blurClass = { 'blur-sm select-none': hidePrices }
 
@@ -76,7 +77,7 @@ export function YearProductsCard({ review, tickerMap, hidePrices }: Props) {
                                                 <span className="font-semibold">
                                                     {product.ticker}
                                                 </span>
-                                                {product.isEstimated && (
+                                                {product.isEstimated && !isLoadingPrices && (
                                                     <Badge variant="outline">Estimated</Badge>
                                                 )}
                                             </span>
@@ -112,12 +113,14 @@ export function YearProductsCard({ review, tickerMap, hidePrices }: Props) {
                                             <SignedAmount
                                                 value={product.unrealizedChangeEur}
                                                 hidePrices={hidePrices}
+                                                isLoading={isLoadingPrices}
                                             />
                                         </TableCell>
                                         <TableCell className="text-right font-semibold">
                                             <SignedAmount
                                                 value={product.resultEur}
                                                 hidePrices={hidePrices}
+                                                isLoading={isLoadingPrices}
                                             />
                                         </TableCell>
                                     </TableRow>
@@ -143,12 +146,14 @@ export function YearProductsCard({ review, tickerMap, hidePrices }: Props) {
                                     <SignedAmount
                                         value={review.unrealizedChangeEur}
                                         hidePrices={hidePrices}
+                                        isLoading={isLoadingPrices}
                                     />
                                 </TableCell>
                                 <TableCell className="text-right">
                                     <SignedAmount
                                         value={review.resultEur}
                                         hidePrices={hidePrices}
+                                        isLoading={isLoadingPrices}
                                     />
                                 </TableCell>
                             </TableRow>

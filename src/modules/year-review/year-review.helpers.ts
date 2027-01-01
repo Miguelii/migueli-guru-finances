@@ -55,9 +55,18 @@ export function getInvestedHint(review: YearReview): string {
     return `${buys}, ${change}% ${investedChangePct > 0 ? 'more' : 'less'} than ${year - 1}`
 }
 
-export function getResultHint({ rewardsCount, feesEur, isEstimated }: YearReview): string {
+/**
+ * Rewards and fees of the year, and whether its result uses estimated prices.
+ *
+ * @param review - The year.
+ * @param isLoadingPrices - While the prices are on their way nothing is called estimated.
+ */
+export function getResultHint(
+    { rewardsCount, feesEur, isEstimated }: YearReview,
+    isLoadingPrices: boolean
+): string {
     const rewards = `${rewardsCount} staking ${rewardsCount === 1 ? 'reward' : 'rewards'}`
-    const estimated = isEstimated ? ' (includes estimated prices)' : ''
+    const estimated = isEstimated && !isLoadingPrices ? ' (includes estimated prices)' : ''
 
     return `${rewards}, ${formatCurrency(feesEur, Currency.EUR)} in fees${estimated}`
 }

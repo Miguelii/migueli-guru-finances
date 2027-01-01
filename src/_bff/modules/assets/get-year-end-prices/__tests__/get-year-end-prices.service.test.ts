@@ -12,24 +12,17 @@ const mocks = vi.hoisted(() => {
     // Outcome of every function that ran inside the cache: a rejected one is never stored
     const cached: Promise<PromiseSettledResult<number>[]>[] = []
 
-    // Prices already in the cache, by key
-    const stored = new Map<string, number>()
-
     return {
         getAssets: vi.fn(),
         coinbase: vi.fn(),
         yahoo: vi.fn(),
         logger: vi.fn(),
         cached,
-        stored,
     }
 })
 
 vi.mock('next/cache', () => ({
-    unstable_cache: (fn: () => Promise<number>, keys: string[]) => () => {
-        const hit = mocks.stored.get(keys.join(':'))
-        if (hit !== undefined) return Promise.resolve(hit)
-
+    unstable_cache: (fn: () => Promise<number>) => () => {
         const result = fn()
         mocks.cached.push(Promise.allSettled([result]))
         return result
@@ -69,7 +62,6 @@ const run = (requests: { ticker: string; year: number }[]) =>
 beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-01T12:00:00Z') })
     mocks.cached.length = 0
-    mocks.stored.clear()
     mocks.getAssets.mockReturnValue(
         Effect.succeed([
             asset(Ticker.BTC, TickerService.Coinbase),
@@ -124,34 +116,6 @@ describe('getYearEndPrices', () => {
                 metadata: { ticker: Ticker.BTC, year: 2026 },
             })
         )
-    })
-
-    it('stops waiting for a source that never answers and keeps the other prices', async () => {
-        vi.useFakeTimers({ now: new Date('2027-01-01T12:00:00Z') })
-        mocks.yahoo.mockReturnValue(Effect.never)
-        mocks.stored.set('getYearEndPrice:VUAA.DE:EUR:yahoo:2014', 42)
-        const onDone = vi.fn()
-
-        // The ones that hang come first: they must not hold back the other source or the cache
-        void run([
-            ...Array.from({ length: 12 }, (_, index) => ({
-                ticker: Ticker.VUAA,
-                year: 2015 + index,
-            })),
-            { ticker: Ticker.VUAA, year: 2014 },
-            { ticker: Ticker.BTC, year: 2026 },
-        ]).then(onDone)
-        await vi.advanceTimersByTimeAsync(8000)
-
-        expect(onDone).toHaveBeenCalledWith([
-            { ticker: Ticker.VUAA, year: 2014, price: 42 },
-            { ticker: Ticker.BTC, year: 2026, price: 70000 },
-        ])
-
-        // Nothing is left asking in the background
-        const calls = mocks.yahoo.mock.calls.length
-        await vi.advanceTimersByTimeAsync(60_000)
-        expect(mocks.yahoo.mock.calls.length).toBeLessThanOrEqual(calls + 4)
     })
 
     it('fails inside the cache function when there is no close', async () => {

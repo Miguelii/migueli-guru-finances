@@ -83,17 +83,25 @@ describe('getInvestedHint', () => {
 
 describe('getResultHint', () => {
     it('shows the rewards and the fees', () => {
-        expect(getResultHint(makeReview({ rewardsCount: 24, feesEur: 38 }))).toBe(
+        expect(getResultHint(makeReview({ rewardsCount: 24, feesEur: 38 }), false)).toBe(
             `24 staking rewards, ${eur(38)} in fees`
         )
-        expect(getResultHint(makeReview({ rewardsCount: 1 }))).toBe(
+        expect(getResultHint(makeReview({ rewardsCount: 1 }), false)).toBe(
             `1 staking reward, ${eur(0)} in fees`
         )
     })
 
     it('says when prices are estimated', () => {
-        expect(getResultHint(makeReview({ isEstimated: true }))).toBe(
+        expect(getResultHint(makeReview({ isEstimated: true }), false)).toBe(
             `0 staking rewards, ${eur(0)} in fees (includes estimated prices)`
+        )
+    })
+})
+
+describe('getResultHint while the prices load', () => {
+    it('does not call the result estimated', () => {
+        expect(getResultHint(makeReview({ isEstimated: true }), true)).toBe(
+            `0 staking rewards, ${eur(0)} in fees`
         )
     })
 })

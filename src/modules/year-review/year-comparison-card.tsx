@@ -19,11 +19,18 @@ type Props = {
     // One review per year, newest first
     reviews: YearReview[]
     year: number
+    isLoadingPrices: boolean
     hidePrices: boolean
     onYearChange: (year: number) => void
 }
 
-export function YearComparisonCard({ reviews, year, hidePrices, onYearChange }: Props) {
+export function YearComparisonCard({
+    reviews,
+    year,
+    isLoadingPrices,
+    hidePrices,
+    onYearChange,
+}: Props) {
     const totals = getAllYearsTotals(reviews)
     const blurClass = { 'blur-sm select-none': hidePrices }
 
@@ -75,6 +82,7 @@ export function YearComparisonCard({ reviews, year, hidePrices, onYearChange }: 
                                         <SignedAmount
                                             value={review.resultEur}
                                             hidePrices={hidePrices}
+                                            isLoading={isLoadingPrices}
                                         />
                                     </TableCell>
                                 </TableRow>
@@ -90,7 +98,11 @@ export function YearComparisonCard({ reviews, year, hidePrices, onYearChange }: 
                                 </span>
                             </TableCell>
                             <TableCell className="text-right">
-                                <SignedAmount value={totals.resultEur} hidePrices={hidePrices} />
+                                <SignedAmount
+                                    value={totals.resultEur}
+                                    hidePrices={hidePrices}
+                                    isLoading={isLoadingPrices}
+                                />
                             </TableCell>
                         </TableRow>
                     </TableFooter>

@@ -13,6 +13,7 @@ import type { YearReview } from '@/types/YearReview'
 
 type Props = {
     review: YearReview
+    isLoadingPrices: boolean
     hidePrices: boolean
 }
 
@@ -40,7 +41,7 @@ const Kpi = ({ title, hint, isHintBlurred = false, children }: KpiProps) => (
     </Card>
 )
 
-export function YearReviewKpis({ review, hidePrices }: Props) {
+export function YearReviewKpis({ review, isLoadingPrices, hidePrices }: Props) {
     return (
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Kpi title="Invested" hint={getInvestedHint(review)}>
@@ -48,8 +49,16 @@ export function YearReviewKpis({ review, hidePrices }: Props) {
                     {formatCurrency(review.investedEur, Currency.EUR)}
                 </span>
             </Kpi>
-            <Kpi title="Result of the year" hint={getResultHint(review)} isHintBlurred={hidePrices}>
-                <SignedAmount value={review.resultEur} hidePrices={hidePrices} />
+            <Kpi
+                title="Result of the year"
+                hint={getResultHint(review, isLoadingPrices)}
+                isHintBlurred={hidePrices}
+            >
+                <SignedAmount
+                    value={review.resultEur}
+                    hidePrices={hidePrices}
+                    isLoading={isLoadingPrices}
+                />
             </Kpi>
             <Kpi title="Gains from sales" hint={getSalesHint(review.gainsCount, 'gain')}>
                 <SignedAmount value={review.gainsEur} hidePrices={hidePrices} />
