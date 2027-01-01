@@ -144,6 +144,20 @@ describe('buildYearReviews', () => {
         expect(year.products[0]!.isEstimated).toBe(false)
     })
 
+    it('counts a buy saved without a value at its price', () => {
+        const { review } = build(
+            [makeTx(Ticker.BTC, '2026-03-01', { quantity: 2, transaction_price: 50 })],
+            [makeTd(Ticker.BTC)],
+            [price(Ticker.BTC, 2026, 60)]
+        )
+        const year = review(2026)
+
+        expect(year.investedEur).toBeCloseTo(100)
+        expect(year.products[0]!.investedEur).toBeCloseTo(100)
+        expect(year.purchases.months[2]!.totalEur).toBeCloseTo(100)
+        expect(year.resultEur).toBeCloseTo(20)
+    })
+
     it('counts a staking reward as result', () => {
         const { review } = build(
             [makeTx(Ticker.SOL, '2026-04-01', { type: TransactionType.Reward, quantity: 1 })],

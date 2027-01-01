@@ -21,10 +21,14 @@ export const GET_YEAR_END_PRICE_REVALIDATE_TIME = 86400 // 24h
 // Days before 31 December searched for a close (weekends and holidays have none)
 export const YEAR_END_PRICE_LOOKBACK_DAYS = 10
 
+// Requests at a time to each price service
 export const YEAR_END_PRICE_CONCURRENCY = 4
 
 // Read on the request path, so short limits like the news: ~500ms, max 1 retry
 export const YEAR_END_PRICE_TIMEOUT = '5 seconds'
+
+// Longest the page waits for all the prices together: the ones still missing are estimated
+export const YEAR_END_PRICES_DEADLINE_MS = 8000
 
 export const YEAR_END_PRICE_RETRY_POLICY = Schedule.max([
     Schedule.exponential('500 millis').pipe(Schedule.jittered),

@@ -89,7 +89,7 @@ Example: a product worth 1000 EUR on 31 December 2025 with a cost of 800 (unreal
 - The price is the last close on or before 31 December, looking back 10 days to cover weekends and holidays.
 - Coinbase has no price history for most USDC pairs (checked on 2027-01-01), so a product priced in USDC uses the close of its USD pair, which USDC tracks one to one.
 - Cached per product and year, revalidated daily in the background **(call)**. A failed request, or one with no close in those 10 days, throws out of the cache function, so an outage or a gap is never stored.
-- User-facing limits, as in News: 5 second timeout, one short retry, 4 requests at a time.
+- User-facing limits, as in News: 5 second timeout, one short retry, 4 requests at a time to each source. The whole read waits at most 8 seconds, then the prices still missing are estimated (added after the final review).
 - The new cache key is added to the cache dev tool.
 
 **When a price is missing:** use the last price the product was bought or sold at up to that day, or the current price if there is none. For an FX rate, use the current one. Every affected product shows an "Estimated" badge in the years that use that price, and the Result figure says it includes estimates. The page never fails because of a price source.

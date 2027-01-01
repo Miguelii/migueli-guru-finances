@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Clock, Effect, Semaphore } from 'effect'
 import { unstable_cache } from 'next/cache'
 import { Logger } from '@/_bff/common/logger/logger'
 import {
@@ -8,6 +8,7 @@ import {
     YEAR_END_PRICE_LOOKBACK_DAYS,
     YEAR_END_PRICE_RETRY_POLICY,
     YEAR_END_PRICE_TIMEOUT,
+    YEAR_END_PRICES_DEADLINE_MS,
 } from '@/_bff/modules/assets/assets.constants'
 import type { PriceTicker, YearEndPricesProps } from '@/_bff/modules/assets/assets.dto'
 import { YearEndPriceUnavailableError } from '@/_bff/modules/assets/assets.errors'
@@ -19,6 +20,14 @@ import { addDaysToDateKey, toDateKey } from '@/lib/portfolio/portfolio-snapshots
 import { Currency } from '@/types/core/Currency'
 import type { TickerData } from '@/types/Transaction'
 import type { YearEndPrice } from '@/types/YearReview'
+
+/** Limits shared by every request of one read */
+type ReadLimits = {
+    /** Epoch milliseconds after which no new request starts */
+    deadline: number
+    /** One per price service, so a source that hangs does not hold back the other */
+    slots: Record<TickerData['service'], Semaphore.Semaphore>
+}
 
 const fetchYearEndPrice = Effect.fn('fetchYearEndPrice')(function* (
     asset: TickerData,
@@ -48,10 +57,25 @@ const fetchYearEndPrice = Effect.fn('fetchYearEndPrice')(function* (
     return price
 })
 
+// Waits for a free slot of the price service. Only real requests get here, so the prices
+// already in the cache never queue behind them
+const fetchYearEndPriceInTurn = (
+    asset: TickerData,
+    year: number,
+    { deadline, slots }: ReadLimits
+) =>
+    Effect.gen(function* () {
+        if ((yield* Clock.currentTimeMillis) >= deadline) {
+            return yield* new YearEndPriceUnavailableError({ cause: 'out of time' })
+        }
+
+        return yield* fetchYearEndPrice(asset, year)
+    }).pipe(slots[asset.service].withPermit)
+
 // A failure rejects out of the cached function, so an outage or a gap is never stored
-const getCachedYearEndPrice = (asset: TickerData, year: number) =>
+const getCachedYearEndPrice = (asset: TickerData, year: number, limits: ReadLimits) =>
     unstable_cache(
-        (): Promise<number> => Effect.runPromise(fetchYearEndPrice(asset, year)),
+        (): Promise<number> => Effect.runPromise(fetchYearEndPriceInTurn(asset, year, limits)),
         [GET_YEAR_END_PRICE_CACHE_KEY, asset.ticker, asset.currency, asset.service, String(year)],
         { revalidate: GET_YEAR_END_PRICE_REVALIDATE_TIME, tags: [GET_YEAR_END_PRICE_CACHE_KEY] }
     )
@@ -70,13 +94,23 @@ export const getYearEndPrices = Effect.fn('getYearEndPrices')(function* ({
         return asset && year < currentYear ? [{ asset, year }] : []
     })
 
+    const limits: ReadLimits = {
+        deadline: (yield* Clock.currentTimeMillis) + YEAR_END_PRICES_DEADLINE_MS,
+        slots: {
+            coinbase: yield* Semaphore.make(YEAR_END_PRICE_CONCURRENCY),
+            yahoo: yield* Semaphore.make(YEAR_END_PRICE_CONCURRENCY),
+        },
+    }
+
     const prices = yield* Effect.forEach(
         closed,
         ({ asset, year }) =>
             Effect.tryPromise({
-                try: () => getCachedYearEndPrice(asset, year)(),
+                try: () => getCachedYearEndPrice(asset, year, limits)(),
                 catch: (cause) => new YearEndPriceUnavailableError({ cause }),
             }).pipe(
+                // They all start together, so this is the longest the whole read can take
+                Effect.timeout(YEAR_END_PRICES_DEADLINE_MS),
                 Effect.map((price): YearEndPrice[] => [{ ticker: asset.ticker, year, price }]),
                 Effect.catch((error) => {
                     Logger({
@@ -89,7 +123,7 @@ export const getYearEndPrices = Effect.fn('getYearEndPrices')(function* ({
                     return Effect.succeed<YearEndPrice[]>([])
                 })
             ),
-        { concurrency: YEAR_END_PRICE_CONCURRENCY }
+        { concurrency: 'unbounded' }
     )
 
     return prices.flat()

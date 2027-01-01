@@ -47,10 +47,20 @@ function withoutCambio(
     return transactions.filter((tx) => tickerMap.get(tx.ticker_id)?.type !== TickerType.Cambio)
 }
 
+/**
+ * Fills in the value of the trades saved with only a price and a quantity. FIFO already counts
+ * them that way, but the monthly purchases skip a trade with no value.
+ *
+ * @param tx - The transaction.
+ */
+function withTradeValue(tx: Transaction): Transaction {
+    if (tx.type !== TransactionType.Buy && tx.type !== TransactionType.Sell) return tx
+    return { ...tx, value: tx.value ?? (tx.transaction_price ?? 0) * (tx.quantity ?? 0) }
+}
+
 function toSale(tx: Transaction, ledger: FifoLedger, context: PriceContext): YearReviewSale {
     const currency = context.tickerMap.get(tx.ticker_id)?.currency ?? Currency.EUR
-    const value = tx.value ?? (tx.transaction_price ?? 0) * (tx.quantity ?? 0)
-    const proceedsEur = (value - tx.fee) * txToEurRate(tx, currency, context.rates)
+    const proceedsEur = ((tx.value ?? 0) - tx.fee) * txToEurRate(tx, currency, context.rates)
     const costEur = ledger.sells.get(tx.id)?.costEur ?? 0
 
     return {
@@ -133,7 +143,7 @@ export function buildYearReviews(
     const currencyMap = new Map(tickerData.map((td) => [td.ticker, td.currency]))
     const currentYear = parseYear(today)
     const context: PriceContext = { tickerMap, rates, yearEndPrices, currentYear }
-    const products = withoutCambio(transactions, tickerMap)
+    const products = withoutCambio(transactions, tickerMap).map((tx) => withTradeValue(tx))
     const ledger = buildFifoLedger(products, tickerData, rates)
     const byTicker = Map.groupBy(products, (tx) => tx.ticker_id)
     const reviews: YearReview[] = []
