@@ -3,6 +3,7 @@ import type * as React from 'react'
 import {
     BanknoteIcon,
     BriefcaseBusinessIcon,
+    CalendarRangeIcon,
     CircleDollarSignIcon,
     DatabaseZapIcon,
     LayoutDashboardIcon,
@@ -30,6 +31,7 @@ import {
     PRIVATE_ROUTE_PATH,
     SETTINGS_ROUTE_PATH,
     TRANSACTIONS_ROUTE_PATH,
+    YEAR_REVIEW_ROUTE_PATH,
 } from '@/lib/constants'
 
 type NavIcon = React.ForwardRefExoticComponent<
@@ -74,6 +76,11 @@ export const NAV_GROUPS: NavGroup[] = [
                 url: TRANSACTIONS_ROUTE_PATH,
                 Icon: ReceiptTextIcon,
                 countKey: 'transactions',
+            },
+            {
+                title: 'SpotifyIshWrapp',
+                url: YEAR_REVIEW_ROUTE_PATH,
+                Icon: CalendarRangeIcon,
             },
             {
                 title: 'Watchlist',

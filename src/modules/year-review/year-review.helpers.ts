@@ -1,0 +1,67 @@
+import { getDeltaTone, type DeltaTone } from '@/components/ui/delta-badge.helpers'
+import { formatCurrency } from '@/lib/portfolio/formaters'
+import { Currency } from '@/types/core/Currency'
+import type { YearReview } from '@/types/YearReview'
+
+// What the user sees has two decimals: smaller leftovers of the calculations count as zero
+// (`+ 0` turns a negative zero into zero)
+function roundToCents(value: number): number {
+    return Math.round(value * 100) / 100 + 0
+}
+
+export function getAmountTone(value: number): DeltaTone {
+    return getDeltaTone(roundToCents(value))
+}
+
+/**
+ * Formats an EUR amount with an explicit plus sign on gains (e.g. `+12,50 €`).
+ *
+ * @param value - Amount in EUR.
+ */
+export function formatSignedEur(value: number): string {
+    const amount = roundToCents(value)
+    return `${amount > 0 ? '+' : ''}${formatCurrency(amount, Currency.EUR)}`
+}
+
+/**
+ * Picks the year to show: the requested one, else the newest with transactions, else the newest.
+ *
+ * @param reviews - One review per year, newest first (never empty).
+ * @param requestedYear - Year in the URL, which may not exist.
+ */
+export function resolveReview(reviews: YearReview[], requestedYear: number | null): YearReview {
+    return (
+        reviews.find((review) => review.year === requestedYear) ??
+        reviews.find((review) => review.transactionsCount > 0) ??
+        reviews[0]!
+    )
+}
+
+export function getYearLabel({ year, isCurrent }: YearReview): string {
+    return isCurrent ? `${year} so far` : String(year)
+}
+
+export function getInvestedHint(review: YearReview): string {
+    const { year, buysCount, isCurrent, investedChangePct } = review
+    const buys = `${buysCount} ${buysCount === 1 ? 'buy' : 'buys'}`
+
+    if (isCurrent) return `${buys} so far`
+    if (investedChangePct === null) return buys
+
+    const change = Math.round(Math.abs(investedChangePct))
+    if (change === 0) return `${buys}, same as ${year - 1}`
+
+    return `${buys}, ${change}% ${investedChangePct > 0 ? 'more' : 'less'} than ${year - 1}`
+}
+
+export function getResultHint({ rewardsCount, feesEur, isEstimated }: YearReview): string {
+    const rewards = `${rewardsCount} staking ${rewardsCount === 1 ? 'reward' : 'rewards'}`
+    const estimated = isEstimated ? ' (includes estimated prices)' : ''
+
+    return `${rewards}, ${formatCurrency(feesEur, Currency.EUR)} in fees${estimated}`
+}
+
+export function getSalesHint(count: number, kind: 'gain' | 'loss'): string {
+    if (count === 0) return `No sales with a ${kind}`
+    return `${count} ${count === 1 ? 'sale' : 'sales'} with a ${kind}`
+}

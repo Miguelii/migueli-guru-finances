@@ -39,6 +39,7 @@ export const paramsUrlKeys: UrlKeys<typeof paramsParsers> = {
     positions_id: 'positions_id',
     news_asset: 'news_asset',
     payslips_year: 'payslips_year',
+    wrapp_year: 'wrapp_year',
     money_month: 'money_month',
     money_movement_id: 'money_movement_id',
     movements_category: 'movements_category',
@@ -83,6 +84,9 @@ export const newsAssetParser = parseAsString.withDefault(ALL_NEWS_ASSETS)
 // Payslips page: client-only year shown in the table (defaults to the latest year with payslips)
 export const payslipsYearParser = parseAsInteger
 
+// Year review page: client-only year (defaults to the latest year with transactions)
+export const wrappYearParser = parseAsInteger
+
 const MONTH_KEY_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
 
 // Money page: the month shown by Overview and Movements (`YYYY-MM`). It has no default on
@@ -122,6 +126,7 @@ const paramsParsers = {
     positions_id: positionsIdParser,
     news_asset: newsAssetParser,
     payslips_year: payslipsYearParser,
+    wrapp_year: wrappYearParser,
     money_month: moneyMonthParser,
     money_movement_id: moneyMovementIdParser,
     movements_category: movementsCategoryParser,
