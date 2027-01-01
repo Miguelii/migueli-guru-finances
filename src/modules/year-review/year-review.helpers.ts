@@ -1,4 +1,5 @@
 import { getDeltaTone, type DeltaTone } from '@/components/ui/delta-badge.helpers'
+import { MONTH_LABELS } from '@/lib/constants/transactions'
 import { formatCurrency } from '@/lib/portfolio/formaters'
 import { Currency } from '@/types/core/Currency'
 import type { YearReview } from '@/types/YearReview'
@@ -64,4 +65,19 @@ export function getResultHint({ rewardsCount, feesEur, isEstimated }: YearReview
 export function getSalesHint(count: number, kind: 'gain' | 'loss'): string {
     if (count === 0) return `No sales with a ${kind}`
     return `${count} ${count === 1 ? 'sale' : 'sales'} with a ${kind}`
+}
+
+export function getMonthsSummary({ year, purchases, monthlyAverageEur }: YearReview): string {
+    const { bestMonth } = purchases
+    if (!bestMonth) return `No purchases in ${year}`
+
+    const best = `${MONTH_LABELS[bestMonth.month]}, ${formatCurrency(bestMonth.totalEur, Currency.EUR)}`
+    return `Best month: ${best}. Average: ${formatCurrency(monthlyAverageEur, Currency.EUR)}.`
+}
+
+export function getAllYearsTotals(reviews: YearReview[]) {
+    return {
+        investedEur: reviews.reduce((total, review) => total + review.investedEur, 0),
+        resultEur: reviews.reduce((total, review) => total + review.resultEur, 0),
+    }
 }

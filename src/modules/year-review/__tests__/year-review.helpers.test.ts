@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { formatCurrency } from '@/lib/portfolio/formaters'
 import {
     formatSignedEur,
+    getAllYearsTotals,
     getAmountTone,
     getInvestedHint,
+    getMonthsSummary,
     getResultHint,
     getSalesHint,
     resolveReview,
@@ -122,5 +124,39 @@ describe('getAmountTone', () => {
         expect(getAmountTone(0.01)).toBe('positive')
         expect(getAmountTone(-0.01)).toBe('negative')
         expect(getAmountTone(-1e-10)).toBe('neutral')
+    })
+})
+
+describe('getMonthsSummary', () => {
+    it('shows the best month and the average', () => {
+        const review = makeReview({
+            monthlyAverageEur: 701.67,
+            purchases: {
+                months: [],
+                assets: [],
+                totalEur: 8420,
+                avgEur: 701.67,
+                bestMonth: { month: 2, totalEur: 1450 },
+            },
+        })
+
+        expect(getMonthsSummary(review)).toBe(
+            `Best month: Mar, ${eur(1450)}. Average: ${eur(701.67)}.`
+        )
+    })
+
+    it('says when nothing was bought', () => {
+        expect(getMonthsSummary(makeReview({ year: 2025 }))).toBe('No purchases in 2025')
+    })
+})
+
+describe('getAllYearsTotals', () => {
+    it('adds up every year', () => {
+        const reviews = [
+            makeReview({ investedEur: 8420, resultEur: 1930 }),
+            makeReview({ investedEur: 5900, resultEur: -110 }),
+        ]
+
+        expect(getAllYearsTotals(reviews)).toEqual({ investedEur: 14320, resultEur: 1820 })
     })
 })
