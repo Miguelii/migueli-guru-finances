@@ -7,3 +7,4 @@ export class UnauthorizedUpdateTickersError extends tagged('UnauthorizedUpdateTi
 export class UpdateTickersStatusError extends tagged('UpdateTickersStatusError') {}
 export class UploadAssetImageError extends tagged('UploadAssetImageError') {}
 export class GetAssetLogoError extends tagged('GetAssetLogoError') {}
+export class YearEndPriceUnavailableError extends tagged('YearEndPriceUnavailableError') {}

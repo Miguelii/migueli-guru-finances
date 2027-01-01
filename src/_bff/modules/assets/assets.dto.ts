@@ -54,3 +54,18 @@ export const deleteAssetSchema = z.object({
         .max(15)
         .regex(/^[A-Z0-9.\-=]+$/u),
 })
+
+// Any stored ticker is accepted (unknown ones are ignored by the service): a strict format
+// would fail the whole page because of one odd row
+export const yearEndPricesSchema = z.object({
+    requests: z
+        .array(
+            z.object({
+                ticker: z.string().min(1).max(50),
+                year: z.number().int().min(2000).max(2100),
+            })
+        )
+        .max(500),
+})
+
+export type YearEndPricesProps = z.infer<typeof yearEndPricesSchema>
