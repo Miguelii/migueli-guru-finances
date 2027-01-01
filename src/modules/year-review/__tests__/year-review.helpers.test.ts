@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { formatCurrency } from '@/lib/portfolio/formaters'
 import {
     formatSignedEur,
+    formatSignedPercentage,
     getAllYearsTotals,
     getAmountTone,
     getInvestedHint,
@@ -24,6 +25,7 @@ const makeReview = (overrides: Partial<YearReview> = {}): YearReview => ({
     investedChangePct: null,
     monthlyAverageEur: 0,
     resultEur: 0,
+    resultPct: null,
     realizedEur: 0,
     unrealizedChangeEur: 0,
     gainsEur: 0,
@@ -124,6 +126,14 @@ describe('formatSignedEur', () => {
     it('shows a rounding leftover as zero', () => {
         expect(formatSignedEur(1e-10)).toBe(eur(0))
         expect(formatSignedEur(-1e-10)).toBe(eur(0))
+    })
+})
+
+describe('formatSignedPercentage', () => {
+    it('adds a plus sign to gains only', () => {
+        expect(formatSignedPercentage(16.7)).toBe('+16.70%')
+        expect(formatSignedPercentage(-3.456)).toBe('-3.46%')
+        expect(formatSignedPercentage(-0.001)).toBe('0.00%')
     })
 })
 

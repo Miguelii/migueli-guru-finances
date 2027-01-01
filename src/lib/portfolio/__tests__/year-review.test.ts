@@ -93,6 +93,43 @@ describe('buildYearReviews', () => {
         expect(review(2025).resultEur).toBeCloseTo(200)
     })
 
+    it('measures the result against the start value plus the purchases', () => {
+        const { review } = build(
+            [
+                makeTx(Ticker.VUAA, '2025-06-01', { quantity: 10, value: 800 }),
+                makeTx(Ticker.VUAA, '2026-03-01', { quantity: 9, value: 500 }),
+                makeTx(Ticker.BTC, '2026-03-01', { quantity: 1, value: 500 }),
+                makeTx(Ticker.BTC, '2026-06-01', {
+                    type: TransactionType.Sell,
+                    quantity: 1,
+                    value: 400,
+                }),
+            ],
+            [makeTd(Ticker.VUAA), makeTd(Ticker.BTC)],
+            [price(Ticker.VUAA, 2025, 100), price(Ticker.VUAA, 2026, 100)]
+        )
+        const pctOf = (year: number, ticker: Ticker) =>
+            review(year).products.find((product) => product.ticker === ticker)?.resultPct
+
+        // 200 on the 800 bought
+        expect(pctOf(2025, Ticker.VUAA)).toBeCloseTo(25)
+        // 400 on the 1000 it was worth plus the 500 bought
+        expect(pctOf(2026, Ticker.VUAA)).toBeCloseTo((400 / 1500) * 100)
+        expect(pctOf(2026, Ticker.BTC)).toBeCloseTo(-20)
+        expect(review(2026).resultPct).toBeCloseTo((300 / 2000) * 100)
+    })
+
+    it('has no percentage without money at work', () => {
+        const { review } = build(
+            [makeTx(Ticker.SOL, '2026-04-01', { type: TransactionType.Reward, quantity: 1 })],
+            [makeTd(Ticker.SOL)],
+            [price(Ticker.SOL, 2026, 20)]
+        )
+
+        expect(review(2026).products[0]!.resultPct).toBeNull()
+        expect(review(2026).resultPct).toBeNull()
+    })
+
     it('splits the result of a partial sale', () => {
         const { review } = build(
             [

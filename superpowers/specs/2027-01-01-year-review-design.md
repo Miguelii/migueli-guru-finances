@@ -47,7 +47,7 @@ Route `/portfolio/year-review` **(call)**. Sidebar entry "SpotifyIshWrapp" in th
     - Result of the year. Hint: number of staking rewards and total fees.
     - Gains from sales: sum of the sales with a gain, and how many.
     - Losses from sales: sum of the sales with a loss, and how many.
-3. **Products** table: product, invested, share of the year's purchases, realized, unrealized change, result, and a total row. Most invested first.
+3. **Products** table: product, invested, share of the year's purchases, realized, unrealized change, result (amount and percentage, asked for after the first build), and a total row. Most invested first.
 4. **Invested per month**: the stacked chart already used in Transactions, with best month and monthly average.
 5. **Year by year**: invested and result of every year plus a total. Choosing a year opens it.
 6. **Sales**: every sale of the year with product, date, sold for, cost and result. Best result first.
@@ -71,6 +71,7 @@ For each product, with a cut at the end of a year (all transactions up to 31 Dec
 - `realized(year) = realized(end cut) - realized(start cut)`
 - `unrealized change(year) = unrealized(end cut) - unrealized(start cut)`
 - `result(year) = realized(year) + unrealized change(year)`
+- `result % = result(year) / (market value at the start cut + bought during the year)`, no percentage when that base is zero
 
 The start cut is 31 December of the previous year. The end cut is 31 December, or now with current prices for the current year.
 

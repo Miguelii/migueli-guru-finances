@@ -35,7 +35,8 @@ export function YearProductsCard({ review, tickerMap, isLoadingPrices, hidePrice
             <CardHeader>
                 <CardTitle>Products</CardTitle>
                 <CardDescription>
-                    What you invested the most in, and what each one gave you.
+                    What you invested the most in, and what each one gave you. The % compares the
+                    result with its value at the start of the year plus what you bought.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -119,6 +120,7 @@ export function YearProductsCard({ review, tickerMap, isLoadingPrices, hidePrice
                                         <TableCell className="text-right font-semibold">
                                             <SignedAmount
                                                 value={product.resultEur}
+                                                percentage={product.resultPct}
                                                 hidePrices={hidePrices}
                                                 isLoading={isLoadingPrices}
                                             />
@@ -152,6 +154,7 @@ export function YearProductsCard({ review, tickerMap, isLoadingPrices, hidePrice
                                 <TableCell className="text-right">
                                     <SignedAmount
                                         value={review.resultEur}
+                                        percentage={review.resultPct}
                                         hidePrices={hidePrices}
                                         isLoading={isLoadingPrices}
                                     />

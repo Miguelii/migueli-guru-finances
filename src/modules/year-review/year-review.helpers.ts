@@ -1,17 +1,17 @@
 import { getDeltaTone, type DeltaTone } from '@/components/ui/delta-badge.helpers'
 import { MONTH_LABELS } from '@/lib/constants/transactions'
-import { formatCurrency } from '@/lib/portfolio/formaters'
+import { formatCurrency, formatPercentage } from '@/lib/portfolio/formaters'
 import { Currency } from '@/types/core/Currency'
 import type { YearReview } from '@/types/YearReview'
 
-// What the user sees has two decimals: smaller leftovers of the calculations count as zero
+// Amounts and percentages are shown with two decimals: smaller leftovers of the calculations count as zero
 // (`+ 0` turns a negative zero into zero)
-function roundToCents(value: number): number {
+function roundToTwoDecimals(value: number): number {
     return Math.round(value * 100) / 100 + 0
 }
 
 export function getAmountTone(value: number): DeltaTone {
-    return getDeltaTone(roundToCents(value))
+    return getDeltaTone(roundToTwoDecimals(value))
 }
 
 /**
@@ -20,8 +20,18 @@ export function getAmountTone(value: number): DeltaTone {
  * @param value - Amount in EUR.
  */
 export function formatSignedEur(value: number): string {
-    const amount = roundToCents(value)
+    const amount = roundToTwoDecimals(value)
     return `${amount > 0 ? '+' : ''}${formatCurrency(amount, Currency.EUR)}`
+}
+
+/**
+ * Formats a percentage with an explicit plus sign on gains (e.g. `+16.70%`).
+ *
+ * @param value - Percentage, e.g. `16.7` for 16.7%.
+ */
+export function formatSignedPercentage(value: number): string {
+    const percentage = roundToTwoDecimals(value)
+    return `${percentage > 0 ? '+' : ''}${formatPercentage(percentage)}`
 }
 
 /**

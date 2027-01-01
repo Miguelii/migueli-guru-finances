@@ -9,6 +9,8 @@ import type { YearEndPrice } from '@/types/YearReview'
 /** Accumulated result of a product at a moment in time */
 export type ProductState = {
     quantity: number
+    /** Market value of what is held */
+    valueEur: number
     realizedEur: number
     unrealizedEur: number
     isEstimated: boolean
@@ -103,16 +105,25 @@ export function getStateAt(
     )
 
     if (totalQuantity <= QUANTITY_EPSILON) {
-        return { quantity: 0, realizedEur: realizedGlEur, unrealizedEur: 0, isEstimated: false }
+        return {
+            quantity: 0,
+            valueEur: 0,
+            realizedEur: realizedGlEur,
+            unrealizedEur: 0,
+            isEstimated: false,
+        }
     }
 
     const { price, isEstimated: isPriceEstimated } = getPriceAt(ticker, year, held, context)
     const { rate, isEstimated: isRateEstimated } = getRateAt(currency, year, context)
 
+    const valueEur = totalQuantity * price * rate
+
     return {
         quantity: totalQuantity,
+        valueEur,
         realizedEur: realizedGlEur,
-        unrealizedEur: totalQuantity * price * rate - totalInvestedEur,
+        unrealizedEur: valueEur - totalInvestedEur,
         isEstimated: isPriceEstimated || isRateEstimated,
     }
 }

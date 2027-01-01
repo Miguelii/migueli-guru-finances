@@ -116,6 +116,7 @@ describe('YearReview', () => {
         await render()
         await waitForText('+40,00')
 
+        expect(container.textContent).toContain('+40.00%')
         expect(container.textContent).not.toContain('Loading result')
         expect(container.textContent).not.toContain('Estimated')
         expect(container.textContent).not.toContain('Try again')

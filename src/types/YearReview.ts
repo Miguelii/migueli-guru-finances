@@ -15,6 +15,8 @@ export type YearReviewProduct = {
     realizedEur: number
     unrealizedChangeEur: number
     resultEur: number
+    /** Against the value at the start of the year plus its purchases, `null` when both are zero */
+    resultPct: number | null
     /** A fallback price or FX rate was used at the start or the end of the year */
     isEstimated: boolean
 }
@@ -41,6 +43,8 @@ export type YearReview = {
     investedChangePct: number | null
     monthlyAverageEur: number
     resultEur: number
+    /** Same base as the products, over all of them */
+    resultPct: number | null
     realizedEur: number
     unrealizedChangeEur: number
     gainsEur: number

@@ -73,6 +73,22 @@ function toSale(tx: Transaction, ledger: FifoLedger, context: PriceContext): Yea
     }
 }
 
+/**
+ * Yearly return in percent, or `null` when there was no money at work (only free rewards).
+ *
+ * @param resultEur - Result of the year.
+ * @param startValueEur - What was held was worth this much when the year started.
+ * @param investedEur - Bought during the year.
+ */
+function getResultPct(
+    resultEur: number,
+    startValueEur: number,
+    investedEur: number
+): number | null {
+    const baseEur = startValueEur + investedEur
+    return baseEur > 0 ? (resultEur / baseEur) * 100 : null
+}
+
 function sumBy<T>(items: T[], getValue: (item: T) => number): number {
     return items.reduce((total, item) => total + getValue(item), 0)
 }
@@ -214,20 +230,26 @@ function buildYearReview(input: YearInput): YearReview {
             const purchase = purchasesByTicker.get(ticker)
             const realizedEur = end.realizedEur - (start?.realizedEur ?? 0)
             const unrealizedChangeEur = end.unrealizedEur - (start?.unrealizedEur ?? 0)
+            const resultEur = realizedEur + unrealizedChangeEur
+            const investedEur = purchase?.totalEur ?? 0
 
             return [
                 {
                     ticker,
-                    investedEur: purchase?.totalEur ?? 0,
+                    investedEur,
                     share: purchase?.share ?? 0,
                     realizedEur,
                     unrealizedChangeEur,
-                    resultEur: realizedEur + unrealizedChangeEur,
+                    resultEur,
+                    resultPct: getResultPct(resultEur, start?.valueEur ?? 0, investedEur),
                     isEstimated: end.isEstimated || (start?.isEstimated ?? false),
                 },
             ]
         })
         .toSorted((a, b) => b.investedEur - a.investedEur || b.resultEur - a.resultEur)
+
+    const resultEur = sumBy(products, (product) => product.resultEur)
+    const startValueEur = sumBy([...previousStates.values()], (state) => state.valueEur)
 
     const sales = transactions
         .filter((tx) => tx.type === TransactionType.Sell)
@@ -255,7 +277,8 @@ function buildYearReview(input: YearInput): YearReview {
             ? (purchases.totalEur / input.previousInvestedEur - 1) * 100
             : null,
         monthlyAverageEur: purchases.totalEur / input.elapsedMonths,
-        resultEur: sumBy(products, (product) => product.resultEur),
+        resultEur,
+        resultPct: getResultPct(resultEur, startValueEur, purchases.totalEur),
         realizedEur: sumBy(products, (product) => product.realizedEur),
         unrealizedChangeEur: sumBy(products, (product) => product.unrealizedChangeEur),
         gainsEur: sumBy(gains, (sale) => sale.resultEur),
