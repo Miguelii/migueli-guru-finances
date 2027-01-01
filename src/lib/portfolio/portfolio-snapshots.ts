@@ -70,7 +70,7 @@ export function computeSnapshotTotals(
  *
  * @param tx - The transaction.
  */
-function getTransactionUnitPrice(tx: Transaction): number | undefined {
+export function getTransactionUnitPrice(tx: Transaction): number | undefined {
     if (tx.type !== TransactionType.Buy && tx.type !== TransactionType.Sell) return undefined
     if (tx.transaction_price) return tx.transaction_price
     if (tx.value && tx.quantity) return tx.value / tx.quantity

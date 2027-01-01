@@ -19,10 +19,7 @@ import { Currency } from '@/types/core/Currency'
 import type { CambioRates, TickerData, Transaction } from '@/types/Transaction'
 import type { Ticker } from '@/types/core/Ticker'
 import { PortfolioCard } from '@/modules/portfolio-card/portfolio-card'
-import {
-    FIRST_YEAR,
-    MONTH_LABELS,
-} from '@/modules/monthly-purchases/monthly-purchases-card.constants'
+import { FIRST_YEAR, MONTH_LABELS } from '@/lib/constants/transactions'
 import { MonthlyPurchasesAxisTick } from '@/modules/monthly-purchases/monthly-purchases-axis-tick'
 import {
     buildChartConfig,
